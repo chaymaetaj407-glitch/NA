@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annuaire FR — France Routage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#fafafa;--surface:#ffffff;--surface2:#fafafa;--surface3:#f4f4f5;
+  --border:#e4e4e7;--border2:#d4d4d8;
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-l:#eff6ff;--blue-m:#bfdbfe;
+  --green:#059669;--green-l:#ecfdf5;--green-m:#a7f3d0;
+  --red:#dc2626;--red-l:#fef2f2;--red-m:#fecaca;
+  --orange:#ea580c;--orange-l:#fff7ed;--orange-m:#fed7aa;
+  --purple:#7c3aed;--purple-l:#f5f3ff;--purple-m:#ddd6fe;
+  --teal:#0d9488;--teal-l:#f0fdfa;--teal-m:#99f6e4;
+  --gray:#71717a;--gray2:#a1a1aa;--text:#18181b;--text2:#3f3f46;
+  --radius:12px;--radius2:16px;
+  --shadow:0 1px 2px rgba(0,0,0,.04);
+  --shadow2:0 4px 16px rgba(0,0,0,.06);
+  --shadow3:0 8px 28px rgba(0,0,0,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+button{font-family:'Inter',sans-serif;cursor:pointer}
+input,select{font-family:'Inter',sans-serif}
+
+/* ══ TOPBAR ══════════════════════════════════════════════ */
+#topbar{
+  height:54px;
+  background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%);
+  display:flex;align-items:center;gap:14px;padding:0 20px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 12px rgba(37,99,235,.3);
+}
+.logo{font-size:15px;font-weight:800;color:white;white-space:nowrap;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+.logo-dot{width:8px;height:8px;background:rgba(255,255,255,.8);border-radius:50%}
+.topbar-search{flex:1;max-width:380px;position:relative}
+.topbar-search input{width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:7px 12px 7px 34px;font-size:13px;color:white;outline:none;transition:all .2s;backdrop-filter:blur(8px)}
+.topbar-search input::placeholder{color:rgba(255,255,255,.6)}
+.topbar-search input:focus{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)}
+.topbar-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.7);pointer-events:none}
+.topbar-meta{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.8);display:flex;gap:16px;align-items:center}
+.topbar-meta strong{color:white}
+.topbar-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.15);color:white;font-size:12px;font-weight:500;transition:all .15s;backdrop-filter:blur(4px)}
+.topbar-btn:hover{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.45)}
+.topbar-btn.primary{background:white;color:var(--blue-d);border-color:white;font-weight:600}
+.topbar-btn.primary:hover{background:#f0f9ff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+/* ══ LAYOUT ══════════════════════════════════════════════ */
+#app{display:flex;height:calc(100vh - 54px - 50px);overflow:hidden}
+
+/* ══ SIDEBAR ═════════════════════════════════════════════ */
+#sidebar{width:270px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;box-shadow:2px 0 8px rgba(0,0,0,.04)}
+.sf-btn{padding:4px 9px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:11px;color:var(--gray);transition:all .12s;font-weight:500}
+.sf-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.sf-btn.active{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 2px 6px rgba(37,99,235,.3)}
+.sf-btn.red.active{background:var(--red);border-color:var(--red);color:white;box-shadow:0 2px 6px rgba(220,38,38,.3)}
+.sf-btn.green.active{background:var(--green);border-color:var(--green);color:white;box-shadow:0 2px 6px rgba(22,163,74,.3)}
+#sidebar-list{flex:1;overflow-y:auto}
+
+/* Lignes clients */
+.client-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .12s;position:relative}
+.client-row:hover{background:#f8fafc}
+.client-row.selected{background:linear-gradient(90deg,#eff6ff,#f8fafc);border-left:3px solid var(--blue);padding-left:11px}
+.chip{display:inline-block;padding:1px 5px;border-radius:3px;font-size:10px}
+.chip-ca{background:var(--green-l);color:var(--green)}
+.chip-sommeil{background:var(--red-l);color:var(--red)}
+.chip-traite{background:var(--green-l);color:var(--green)}
+.chip-contacte{background:var(--blue-l);color:var(--blue)}
+.chip-relancer{background:var(--red-l);color:var(--red)}
+
+/* ══ MAIN ════════════════════════════════════════════════ */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#tabs{display:flex;gap:0;padding:0 20px;background:var(--surface);border-bottom:2px solid var(--border);flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.tab{padding:12px 18px;font-size:13px;font-weight:500;color:var(--gray);border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+#content{flex:1;overflow-y:auto;padding:22px}
+
+/* ══ FICHE CLIENT ════════════════════════════════════════ */
+.fiche-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.fiche-nom{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.fiche-id{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray);margin-top:4px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sommeil-alert{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#fee2e2,#fef2f2);color:var(--red);border:1px solid var(--red-m);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500}
+
+/* Grille infos — COLORÉE */
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);transition:all .15s;position:relative;overflow:hidden}
+/* Accent coloré retiré (cf. style sobre Solvia) — voir la 2e définition .info-card plus bas */
+.info-card:hover{box-shadow:var(--shadow2);transform:translateY(-1px)}
+.info-card.full{grid-column:1/-1}
+.info-card.half{grid-column:span 2}
+.info-card.card-green{--card-accent:var(--green)}
+.info-card.card-red{--card-accent:var(--red)}
+.info-card.card-purple{--card-accent:var(--purple)}
+.info-card.card-teal{--card-accent:var(--teal)}
+.info-card.card-orange{--card-accent:var(--orange)}
+.info-card .ic-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray2);margin-bottom:7px;display:flex;align-items:center;gap:4px}
+.info-card .ic-value{font-size:14px;color:var(--text);word-break:break-all;font-weight:500;line-height:1.4}
+.info-card .ic-value a{color:var(--blue);text-decoration:none}
+.info-card .ic-value a:hover{text-decoration:underline}
+.info-card .ic-value.mono{font-family:'JetBrains Mono',monospace}
+.info-card .ic-value.blue{color:var(--blue)}
+
+/* Suivi */
+.suivi-row{display:flex;gap:8px;margin-bottom:16px}
+.suivi-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--gray);transition:all .15s;box-shadow:var(--shadow)}
+.suivi-btn:hover{border-color:var(--border2);color:var(--text);box-shadow:var(--shadow2)}
+.suivi-btn.t{border-color:var(--green-m);color:var(--green);background:var(--green-l);box-shadow:0 2px 8px rgba(22,163,74,.15)}
+.suivi-btn.c{border-color:var(--blue-m);color:var(--blue);background:var(--blue-l);box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.suivi-btn.r{border-color:var(--red-m);color:var(--red);background:var(--red-l);box-shadow:0 2px 8px rgba(220,38,38,.15)}
+.sb-box{width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px}
+
+/* Sections */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,var(--surface2),var(--surface))}
+.section-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text2)}
+.section-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:20px;background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-m);font-weight:600}
+
+/* Tableaux */
+.evo-table{width:100%;border-collapse:collapse}
+.evo-table th{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--gray);font-weight:600;padding:11px 16px;text-align:left;border-bottom:2px solid var(--border);background:var(--surface2);cursor:pointer;white-space:nowrap;user-select:none}
+.evo-table th:hover{color:var(--blue)}
+.evo-table td{padding:11px 16px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.evo-table tr:last-child td{border-bottom:none}
+.evo-table tr:hover td{background:#f8fafc}
+.evo-table td.mono{font-family:'JetBrains Mono',monospace}
+
+/* Badges */
+.evo-up{color:var(--green);font-weight:600}
+.evo-down{color:var(--red);font-weight:600}
+.evo-stable{color:var(--gray)}
+.alert-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.alert-ok{background:var(--green-l);color:var(--green);border:1px solid var(--green-m)}
+.alert-warn{background:var(--orange-l);color:var(--orange);border:1px solid var(--orange-m)}
+.alert-err{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border);justify-content:flex-end}
+.page-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);font-size:12px;color:var(--text);display:flex;align-items:center;justify-content:center;transition:all .12s}
+.page-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.page-btn.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.3)}
+.page-info{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray);margin-right:8px}
+
+/* Stats : voir le style sobre plus bas (PANNEAU STATS GLOBAL) */
+
+/* EMPTY */
+#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray);gap:12px;padding:40px;background:var(--bg)}
+#empty svg{opacity:.15}
+#empty p{font-family:'JetBrains Mono',monospace;font-size:12px}
+
+/* FILTRES */
+#filter-panel{background:var(--surface);border-bottom:2px solid var(--border);padding:10px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.fp-group{display:flex;flex-direction:column;gap:3px}
+.fp-label{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray2);font-weight:600}
+.fp-select{background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--text);outline:none;transition:border-color .15s;font-weight:500}
+.fp-select:focus{border-color:var(--blue);background:white}
+.fp-date{background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;width:132px;transition:border-color .15s}
+.fp-date:focus{border-color:var(--blue)}
+.fp-shortcuts{display:flex;gap:4px}
+.fp-shortcut{padding:4px 9px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);font-size:10px;color:var(--gray);font-weight:500;transition:all .12s}
+.fp-shortcut:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+
+/* SCROLLBAR */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+button{font-family:'Inter',sans-serif;cursor:pointer}
+input,select{font-family:'Inter',sans-serif}
+
+/* ══ TOPBAR ══════════════════════════════════════════════ */
+#topbar{
+  height:52px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;padding:0 20px;
+  position:sticky;top:0;z-index:200;box-shadow:var(--shadow);
+}
+.logo{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;background:var(--text);border-radius:50%}
+.topbar-search{flex:1;max-width:380px;position:relative}
+.topbar-search input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 12px 6px 32px;font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.topbar-search input:focus{border-color:var(--blue);background:#fff}
+.topbar-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--gray);pointer-events:none}
+.topbar-meta{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray);display:flex;gap:16px;align-items:center}
+.topbar-meta strong{color:var(--blue)}
+.topbar-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:500;transition:all .15s}
+.topbar-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+#btn-toggle-titres.active{background:var(--blue);color:#fff!important;border-color:var(--blue)}
+.topbar-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.topbar-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.topbar-btn.primary:hover{background:#1e40af}
+
+/* ══ CHECKLIST ═══════════════════════════════════════════ */
+#cl-bar{background:linear-gradient(90deg,#eff6ff,#f0fdf4);border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cl-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;flex-shrink:0;margin-right:4px}
+.cl-chip{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:11px;color:var(--gray);cursor:pointer;transition:all .15s;user-select:none}
+.cl-chip:hover{border-color:var(--blue)}
+.cl-chip.done{background:var(--green-l);border-color:var(--green-m);color:var(--green)}
+.cl-chip .cb{width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0}
+.cl-chip.done .cb{background:var(--green);border-color:var(--green);color:#fff}
+#cl-score{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray)}
+#cl-score strong{color:var(--green)}
+
+/* ══ LAYOUT ══════════════════════════════════════════════ */
+#app{display:flex;height:calc(100vh - 52px - 36px);overflow:hidden}
+
+/* ══ SIDEBAR CLIENTS ═════════════════════════════════════ */
+#sidebar{
+  width:260px;flex-shrink:0;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#sidebar-head{padding:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+#sidebar-search{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--text);outline:none;transition:border-color .15s}
+#sidebar-search:focus{border-color:var(--blue)}
+#sidebar-filters{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.sf-btn{padding:3px 8px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:11px;color:var(--gray);transition:all .12s}
+.sf-btn:hover{border-color:var(--blue);color:var(--blue)}
+.sf-btn.active{background:var(--blue-l);border-color:var(--blue-m);color:var(--blue)}
+.sf-btn.red.active{background:var(--red-l);border-color:var(--red-m);color:var(--red)}
+.sf-btn.green.active{background:var(--green-l);border-color:var(--green-m);color:var(--green)}
+#sidebar-legend{display:flex;gap:12px;padding:6px 12px;font-size:10px;color:var(--gray);border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.legend-arrow{font-size:12px}
+#sidebar-list{flex:1;overflow-y:auto}
+#sidebar-count{padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);border-bottom:1px solid var(--border);flex-shrink:0}
+#sidebar-count strong{color:var(--blue)}
+
+.client-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .12s;position:relative}
+.client-row:hover{background:#f8fafc}
+.client-row.selected{background:var(--blue-l);border-left:3px solid var(--blue);padding-left:11px}
+.client-row.selected .client-name{color:var(--blue)}
+.client-row.sommeil .client-name{color:#94a3b8}
+.client-arrow{font-size:11px;flex-shrink:0;margin-top:1px}
+.client-info{min-width:0;flex:1}
+.client-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);line-height:1.3}
+.client-sub{font-size:10px;color:var(--gray);margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.client-num{font-family:'JetBrains Mono',monospace;font-size:9px;color:#94a3b8;font-weight:400}
+.chip{display:inline-block;padding:1px 5px;border-radius:3px;font-size:10px;font-family:'JetBrains Mono',monospace}
+.chip-ca{background:var(--green-l);color:var(--green)}
+.chip-sommeil{background:var(--red-l);color:var(--red)}
+.chip-traite{background:var(--green-l);color:var(--green)}
+.chip-contacte{background:var(--blue-l);color:var(--blue)}
+.chip-relancer{background:var(--red-l);color:var(--red)}
+
+/* ══ PANNEAU TITRES ═══════════════════════════════════ */
+#titres-panel{width:200px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:none;flex-direction:column;overflow:hidden}
+#titres-panel.open{display:flex}
+#titres-panel-header{padding:12px 14px 8px;flex-shrink:0;border-bottom:1px solid var(--border);background:var(--surface2)}
+#titres-panel-header .tp-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray)}
+#titres-panel-search{width:100%;margin-top:6px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;outline:none}
+#titres-panel-list{flex:1;overflow-y:auto}
+.tp-item{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--border);color:var(--text2)}
+.tp-item:hover{background:var(--surface2)}
+.tp-item.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+.tp-count{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray2);background:var(--surface2);border-radius:8px;padding:1px 6px}
+.tp-item.active .tp-count{background:white;color:var(--blue)}
+
+/* ══ PANNEAU PRINCIPAL ═══════════════════════════════════ */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* TABS */
+#tabs{display:flex;gap:0;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{padding:10px 16px;font-size:13px;font-weight:500;color:var(--gray);border-bottom:2px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* CONTENU */
+#content{flex:1;overflow-y:auto;padding:20px}
+
+/* ══ FICHE CLIENT ════════════════════════════════════════ */
+.fiche-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.fiche-nom{font-size:20px;font-weight:700;color:var(--text)}
+.fiche-id{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray);margin-top:3px}
+.sommeil-alert{display:inline-flex;align-items:center;gap:5px;background:var(--red-l);color:var(--red);border:1px solid var(--red-m);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:500;margin-top:6px}
+.ca-badge{text-align:right}
+.ca-amount{font-size:22px;font-weight:700;color:var(--blue);font-family:'JetBrains Mono',monospace}
+.ca-label{font-size:10px;color:var(--gray);margin-top:2px}
+
+/* Score qualité */
+.quality-bar{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.quality-score{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.quality-score.q-high{color:var(--green)}
+.quality-score.q-mid{color:var(--orange)}
+.quality-score.q-low{color:var(--red)}
+.quality-label{font-size:12px;font-weight:500}
+.quality-items{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.q-item{display:flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:4px}
+.q-ok{background:var(--green-l);color:var(--green)}
+.q-warn{background:var(--orange-l);color:var(--orange)}
+.q-err{background:var(--red-l);color:var(--red)}
+
+/* Grille infos */
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:box-shadow .15s}
+.info-card:hover{box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.info-card.full{grid-column:1/-1}
+.info-card.half{grid-column:span 2}
+.info-card .ic-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:3px}
+.info-card .ic-value{font-size:13px;color:var(--text);word-break:break-all}
+.info-card .ic-value a{color:var(--blue);text-decoration:none}
+.info-card .ic-value a:hover{text-decoration:underline}
+.info-card .ic-value.mono{font-family:'JetBrains Mono',monospace}
+.info-card .ic-value.blue{color:var(--blue)}
+.ic-edit{display:none;margin-left:6px;font-size:11px;color:var(--blue);cursor:pointer}
+.info-card:hover .ic-edit{display:inline}
+.ic-input{width:100%;border:1px solid var(--blue);border-radius:4px;padding:3px 6px;font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;margin-top:2px}
+
+/* Suivi */
+.suivi-row{display:flex;gap:8px;margin-bottom:14px}
+.suivi-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--gray);transition:all .15s}
+.suivi-btn:hover{border-color:var(--border2);color:var(--text)}
+.suivi-btn.t{border-color:var(--green-m);color:var(--green);background:var(--green-l)}
+.suivi-btn.c{border-color:var(--blue-m);color:var(--blue);background:var(--blue-l)}
+.suivi-btn.r{border-color:var(--red-m);color:var(--red);background:var(--red-l)}
+.sb-box{width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px}
+
+/* Section */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);background:linear-gradient(to right,var(--surface2),var(--surface))}
+.section-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.section-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg);color:var(--gray);border:1px solid var(--border)}
+
+/* ══ TABLEAU EVOLUTION ════════════════════════════════════ */
+.evo-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.evo-search{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;color:var(--text);outline:none;width:180px}
+.evo-search:focus{border-color:var(--blue)}
+.evo-select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;color:var(--text);outline:none}
+.date-filter-group{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--gray)}
+.date-filter-group input{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;width:130px}
+.date-filter-group input:focus{border-color:var(--blue)}
+.evo-btn{padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);font-size:11px;color:var(--gray)}
+.evo-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.evo-btn.active{background:var(--blue-l);border-color:var(--blue-m);color:var(--blue)}
+
+.evo-table{width:100%;border-collapse:collapse}
+.evo-table th{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--gray);font-weight:500;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);cursor:pointer;white-space:nowrap;user-select:none}
+.evo-table th:hover{color:var(--blue)}
+.evo-table th .sort-icon{margin-left:4px;opacity:.4}
+.evo-table th.sorted .sort-icon{opacity:1;color:var(--blue)}
+.evo-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.evo-table tr:last-child td{border-bottom:none}
+.evo-table tr:hover td{background:#fafbfc}
+.evo-table td.mono{font-family:'JetBrains Mono',monospace}
+
+/* Badges évolution */
+.evo-up{color:var(--green);font-weight:600}
+.evo-down{color:var(--red);font-weight:600}
+.evo-stable{color:var(--gray)}
+.alert-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:3px;font-size:10px;font-family:'JetBrains Mono',monospace}
+.alert-ok{background:var(--green-l);color:var(--green)}
+.alert-warn{background:var(--orange-l);color:var(--orange)}
+.alert-err{background:var(--red-l);color:var(--red)}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:6px;padding:10px 14px;border-top:1px solid var(--border);justify-content:flex-end}
+.page-btn{width:28px;height:28px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);font-size:12px;color:var(--text);display:flex;align-items:center;justify-content:center}
+.page-btn:hover{border-color:var(--blue);color:var(--blue)}
+.page-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.page-info{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray);margin-right:8px}
+
+/* ══ PANNEAU STATS GLOBAL ════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat-card .sv{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat-card .sl{font-size:11px;color:var(--gray);margin-top:4px}
+.stat-card.blue .sv{color:var(--blue)}
+.stat-card.green .sv{color:var(--green)}
+.stat-card.red .sv{color:var(--red)}
+.stat-card.orange .sv{color:var(--orange)}
+
+/* INSEE */
+.insee-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;border:1px solid var(--blue-m);background:var(--blue-l);color:var(--blue);font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer}
+.insee-result{margin-top:6px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:12px;line-height:1.6}
+
+/* EMPTY */
+#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray);gap:10px;padding:40px}
+#empty svg{opacity:.2}
+#empty p{font-family:'JetBrains Mono',monospace;font-size:12px}
+
+/* ══ FILTRES AVANCÉS ══════════════════════════════════════ */
+#filter-panel{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fp-group{display:flex;flex-direction:column;gap:3px}
+.fp-label{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--gray)}
+.fp-select{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:11px;color:var(--text);outline:none}
+.fp-select:focus{border-color:var(--blue)}
+.fp-date{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;width:130px}
+.fp-shortcuts{display:flex;gap:4px}
+.fp-shortcut{padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);font-size:10px;color:var(--gray)}
+.fp-shortcut:hover{border-color:var(--blue);color:var(--blue)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:999}
+#loading .sp{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* EDIT MODAL */
+#edit-modal{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;display:none;align-items:center;justify-content:center}
+#edit-modal.open{display:flex}
+#edit-box{background:var(--surface);border-radius:var(--radius2);padding:24px;width:420px;box-shadow:var(--shadow2)}
+#edit-box h3{font-size:15px;font-weight:600;margin-bottom:16px}
+.edit-field{margin-bottom:12px}
+.edit-field label{display:block;font-size:11px;font-weight:500;color:var(--gray);margin-bottom:4px;font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.edit-field input{width:100%;border:1px solid var(--border2);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--text);outline:none}
+.edit-field input:focus{border-color:var(--blue)}
+.edit-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="sp"></div><p style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray)">Chargement…</p></div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo"><div class="logo-dot"></div>ANNUAIRE FR</div>
+  <div class="topbar-search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="global-search" placeholder="Rechercher client, titre, SIRET…" oninput="onGlobalSearch()">
+  </div>
+  <div class="topbar-meta">
+    <span><strong id="meta-n">—</strong> clients</span>
+    <span id="meta-date">—</span>
+  </div>
+  <button class="topbar-btn primary" onclick="exportExcel()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Export Excel
+  </button>
+  <button class="topbar-btn" id="btn-verif-all" onclick="verifierTousINSEE()" title="Vérifier et compléter automatiquement tous les clients via INSEE (côté serveur, continue même si tu fermes l'onglet)">
+    🔍 Vérifier tous
+  </button>
+  <button class="topbar-btn" id="btn-nettoyer" onclick="nettoyerBase()" title="Fusionner les corrections dans data.json et normaliser les formats" style="color:#166534;border-color:#86efac">
+    🧹 Nettoyer la base
+  </button>
+  <button class="topbar-btn" onclick="exportAnomalies()" title="Exporter la liste des anomalies" style="color:#b91c1c;border-color:#fca5a5">
+    ⚠ Export anomalies
+  </button>
+  <button class="topbar-btn" id="btn-toggle-filtres" onclick="const p=document.getElementById('filter-panel');const open=p.style.display!=='none';p.style.display=open?'none':'flex';this.classList.toggle('active',!open)" style="font-weight:600">
+    🔍 Filtres avancés <span id="filtres-actifs-count" style="display:none"></span>
+  </button>
+  <div id="verif-progress" style="display:none;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue)"></div>
+</div>
+
+<!-- FILTRES AVANCÉS -->
+<div id="filter-panel" style="display:none;background:linear-gradient(to right,#f8fafc,#ffffff);border-bottom:2px solid var(--border);padding:12px 20px;gap:10px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+
+  <!-- Titre -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">📋</span> TITRE
+    </span>
+    <select class="fp-select" id="fp-titre" onchange="applyFilters()"
+      style="border-color:#ddd6fe;background:linear-gradient(to bottom,white,#faf5ff)">
+      <option value="">Tous les titres</option>
+    </select>
+  </div>
+
+  <!-- Séparateur -->
+  <div style="width:1px;height:44px;background:var(--border);align-self:flex-end;margin:0 2px"></div>
+
+  <!-- Service / Prestation -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">📦</span> SERVICE COMMANDÉ
+    </span>
+    <select class="fp-select" id="fp-presta" onchange="applyFilters()"
+      style="border-color:#99f6e4;background:linear-gradient(to bottom,white,#f0fdfa)">
+      <option value="">Tous les services</option>
+    </select>
+  </div>
+
+  <!-- Statut -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">📊</span> STATUT
+    </span>
+    <select class="fp-select" id="fp-statut" onchange="applyFilters()"
+      style="border-color:#bfdbfe;background:linear-gradient(to bottom,white,#eff6ff)">
+      <option value="">Tous</option>
+      <option value="actif">✅ Actifs</option>
+      <option value="sommeil">💤 En sommeil</option>
+      <option value="avec-ca">💰 Avec CA</option>
+    </select>
+  </div>
+
+  <!-- Qualité -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">⭐</span> QUALITÉ DONNÉES
+    </span>
+    <select class="fp-select" id="fp-qualite" onchange="applyFilters()"
+      style="border-color:#bbf7d0;background:linear-gradient(to bottom,white,#f0fdf4)">
+      <option value="">Toutes</option>
+      <option value="complet">✅ Complet (≥80%)</option>
+      <option value="partiel">⚠️ Partiel (40-80%)</option>
+      <option value="incomplet">❌ Incomplet (&lt;40%)</option>
+    </select>
+  </div>
+
+  <!-- Données manquantes -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">❌</span> DONNÉES MANQUANTES
+    </span>
+    <select class="fp-select" id="fp-manquant" onchange="applyFilters()"
+      style="border-color:#fecaca;background:linear-gradient(to bottom,white,#fef2f2)">
+      <option value="">Aucun filtre</option>
+      <option value="sans-email">📧 Sans email</option>
+      <option value="sans-tel">📞 Sans téléphone</option>
+      <option value="sans-siret">🏢 Sans SIRET</option>
+      <option value="sans-tva">💶 Sans TVA</option>
+    </select>
+  </div>
+
+  <!-- Séparateur -->
+  <div style="width:1px;height:44px;background:var(--border);align-self:flex-end;margin:0 2px"></div>
+
+  <!-- Période CA -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">📅</span> PÉRIODE CA
+    </span>
+    <div style="display:flex;gap:5px;align-items:center">
+      <input type="date" class="fp-date" id="fp-date-from" onchange="applyFilters()"
+        style="border-color:#fed7aa;background:linear-gradient(to bottom,white,#fff7ed)">
+      <span style="font-size:12px;color:var(--gray2)">→</span>
+      <input type="date" class="fp-date" id="fp-date-to" onchange="applyFilters()"
+        style="border-color:#fed7aa;background:linear-gradient(to bottom,white,#fff7ed)">
+    </div>
+  </div>
+
+  <!-- Pays -->
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);display:flex;align-items:center;gap:3px">
+      <span style="opacity:.7;font-size:11px">🌍</span> PAYS / ZONE
+    </span>
+    <select class="fp-select" id="fp-pays" onchange="applyFilters()"
+      style="border-color:#bae6fd;background:linear-gradient(to bottom,white,#f0f9ff)">
+      <option value="">Tous les pays</option>
+      <option value="france">🇫🇷 France</option>
+      <option value="ue">🇪🇺 Union Européenne</option>
+      <option value="hors-ue">🌍 Hors UE</option>
+    </select>
+  </div>
+
+
+
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <!-- Header -->
+    <div style="background:var(--surface);border-bottom:1px solid var(--border);padding:18px 16px 14px;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:32px;height:32px;border-radius:10px;background:#18181b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0">FR</div>
+        <div>
+          <div id="sidebar-cat-title" style="font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.2px;line-height:1.2">👥 Clients</div>
+          <div style="font-size:10.5px;color:var(--gray)">Annuaire France Routage</div>
+        </div>
+      </div>
+      <div onclick="selectedId=null;renderSidebar();switchTab('stats')" style="font-size:11px;color:var(--blue);cursor:pointer;margin-bottom:6px;display:inline-flex;align-items:center;gap:4px;font-weight:600" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">📊 ← Vue d'ensemble (audit global)</div>
+      <div onclick="document.getElementById('titres-panel').classList.toggle('open');this.classList.toggle('active')" id="btn-toggle-titres" style="font-size:11px;color:var(--blue);cursor:pointer;margin-bottom:0;display:inline-flex;align-items:center;gap:4px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid var(--blue-l)">📑 Voir la liste des titres</div>
+    </div>
+
+    <!-- Filtres -->
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface2)">
+      <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);margin-bottom:7px">Filtrer par</div>
+      <div id="sidebar-filters" style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="sf-btn active" data-sf="all" onclick="setSF(this,'all')">Tous</button>
+        <button class="sf-btn green" data-sf="actif" onclick="setSF(this,'actif')">✓ Actifs</button>
+        <button class="sf-btn red" data-sf="sommeil" onclick="setSF(this,'sommeil')">💤 Sommeil</button>
+        <button class="sf-btn" data-sf="ca" onclick="setSF(this,'ca')">💰 Avec CA</button>
+        <button class="sf-btn" data-sf="doublon" onclick="setSF(this,'doublon')">⊕ Doublons</button>
+        <button class="sf-btn red" data-sf="anomalie" onclick="setSF(this,'anomalie')">⚠ Anomalies</button>
+        <button class="sf-btn" data-sf="avec-titre" onclick="setSF(this,'avec-titre')">📑 Avec titre</button>
+        <button class="sf-btn" data-sf="sans-titre" onclick="setSF(this,'sans-titre')">🚫 Sans titre</button>
+        <button class="sf-btn" data-sf="cat-client" onclick="setSF(this,'cat-client')">👤 Client</button>
+        <button class="sf-btn" data-sf="cat-fournisseur" onclick="setSF(this,'cat-fournisseur')">🚚 Fournisseur</button>
+        <button class="sf-btn" data-sf="cat-autre" onclick="setSF(this,'cat-autre')">🏛️ Autre</button>
+      </div>
+    </div>
+
+    <!-- Légende + compteur -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 14px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)">
+      <div style="display:flex;gap:12px;font-size:10px;color:var(--gray)">
+        <span><span style="color:#3b82f6;font-size:10px">▶</span> Actif</span>
+        <span><span style="color:#ef4444;font-size:10px">▶</span> Sommeil</span>
+        <span><span style="color:#f59e0b;font-size:10px">▶</span> Anomalie</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--blue)"><strong id="sb-count">—</strong></div>
+    </div>
+
+    <div id="sidebar-list"></div>
+  </div>
+
+  <!-- TITRES -->
+  <div id="titres-panel">
+    <div id="titres-panel-header">
+      <div class="tp-title">📑 Titres</div>
+      <input id="titres-panel-search" placeholder="Rechercher un titre…" oninput="renderTitresPanel()">
+    </div>
+    <div id="titres-panel-list"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="tabs">
+      <div class="tab active" data-tab="fiche" onclick="switchTab('fiche')">Fiche client</div>
+      <div class="tab" data-tab="stats" onclick="switchTab('stats')">📊 Pilotage</div>
+    </div>
+    <div id="content">
+      <div id="empty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <p>Sélectionnez un client dans la liste</p>
+      </div>
+      <div id="tab-fiche" style="display:none"></div>
+      <div id="tab-evolution" style="display:none"></div>
+      <div id="tab-stats" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITION -->
+<div id="edit-modal">
+  <div id="edit-box">
+    <h3 id="edit-title">Modifier les informations</h3>
+    <div id="edit-fields"></div>
+    <div class="edit-actions">
+      <button class="topbar-btn" onclick="closeEdit()">Annuler</button>
+      <button class="topbar-btn primary" onclick="saveEdit()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ DONNÉES & ÉTAT ═══════════════════════════════════════
+let ALL=[], EDITS={}, SUIVI={}, selectedId=null, currentTab='fiche';
+let sfFilter='all', filterState={titre:'',presta:'',statut:'',qualite:'',manquant:'',dateFrom:'',dateTo:'',pays:''};
+let TITRES_INDEX={};
+let evoSort={col:'titre',asc:true}, evoPage=1, EVO_PER_PAGE=20;
+const SEUIL='2024-01-01';
+
+// Pays UE
+const PAYS_UE=new Set(['ALLEMAGNE','AUTRICHE','BELGIQUE','BULGARIE','CHYPRE','CROATIE','DANEMARK','ESPAGNE','ESTONIE','FINLANDE','GRECE','HONGRIE','IRLANDE','ITALIE','ITALY','LETTONIE','LITUANIE','LUXEMBOURG','MALTE','PAYS BAS','PAYS-BAS','POLOGNE','PORTUGAL','REPUBLIQUE TCHEQUE','ROUMANIE','SLOVAQUIE','SLOVENIE','SUEDE','NETHERLANDS','GERMANY','BELGIUM','SPAIN']);
+const PAYS_HORS_UE_CONNUS=new Set(['SUISSE','ANGLETERRE','ROYAUME-UNI','ROYAUME UNI','UK','MAROC','ALGERIE','TUNISIE','EGYPTE','CANADA','USA','ETATS-UNIS','CHINE','JAPON','BOSNIE-HERZEGOVINE']);
+// Une vraie valeur de pays ne contient jamais de chiffre — sert à repérer les erreurs
+// de saisie (dates, références dossier...) qui finissaient avant par défaut en "Hors UE".
+const PAYS_SUSPECT=/\d/;
+function zonePaysFn(pays){
+  const p=(pays||'').toUpperCase().trim();
+  if(!p)return'france';                       // vide → France
+  if(PAYS_SUSPECT.test(p))return'france';      // contient un chiffre → erreur de saisie, jamais un vrai pays
+  if(p.startsWith('FRANCE'))return'france';
+  if(PAYS_HORS_UE_CONNUS.has(p))return'hors-ue';
+  if(PAYS_UE.has(p))return'ue';
+  return'france'; // pays non reconnu : on suppose une erreur de saisie plutôt que d'inventer un pays étranger
+}
+
+function sommeil(c){return c.en_sommeil===true}
+
+// ══ QUALITÉ ══════════════════════════════════════════════
+function qualite(c){
+  const e=EDITS[c.num_CT]||{};
+  const nom=e.nom_client||c.nom_client;
+  const siret=e.siret||c.siret;
+  const email=e.email||c.email;
+  const tel=e.telephone||c.telephone;
+  const tva=e.tva||c.tva;
+  const adr=e.adresse||c.adresse;
+  const ville=c.ville;
+
+  let score=0,items=[];
+  if(nom){score+=15;items.push({k:'Nom',ok:true})}
+  else items.push({k:'Nom',ok:false,warn:false});
+  if(siret&&siret.replace(/[\s.]/g,'').length>=14){score+=20;items.push({k:'SIRET',ok:true})}
+  else if(siret){items.push({k:'SIRET',ok:false,warn:true})}
+  else items.push({k:'SIRET',ok:false,warn:false});
+  if(email&&email.includes('@')){score+=20;items.push({k:'Email',ok:true})}
+  else items.push({k:'Email',ok:false,warn:false});
+  if(tel&&tel.trim().length>=8){score+=15;items.push({k:'Tél',ok:true})}
+  else items.push({k:'Tél',ok:false,warn:false});
+  if(tva){score+=15;items.push({k:'TVA',ok:true})}
+  else items.push({k:'TVA',ok:false,warn:false});
+  if(adr&&ville){score+=15;items.push({k:'Adresse',ok:true})}
+  else items.push({k:'Adresse',ok:false,warn:!!adr||!!ville});
+  return{score,items,label:score>=80?'Complet':score>=40?'Partiel':'Incomplet'};
+}
+
+function qualiteClass(score){return score>=80?'q-high':score>=40?'q-mid':'q-low'}
+function alerteClass(score){return score>=80?'alert-ok':score>=60?'alert-warn':'alert-err'}
+
+// ══ SUIVI ════════════════════════════════════════════════
+function loadSuivi(){SUIVI=JSON.parse(localStorage.getItem('fr_suivi')||'{}')}
+function saveSuivi(){localStorage.setItem('fr_suivi',JSON.stringify(SUIVI))}
+function toggleSuivi(id,type,btn){
+  if(!SUIVI[id])SUIVI[id]={};
+  SUIVI[id][type]=!SUIVI[id][type];
+  saveSuivi();
+  const map={traite:'t',contacte:'c',relancer:'r'};
+  btn.className='suivi-btn'+(SUIVI[id][type]?' '+map[type]:'');
+  btn.querySelector('.sb-box').textContent=SUIVI[id][type]?'✓':'';
+  renderSidebar();
+}
+
+// ══ ÉDITIONS LOCALES ══════════════════════════════════════
+async function loadEdits(){
+  try{
+    const r=await fetch('/api/edits');
+    if(r.ok){
+      EDITS=await r.json();
+      localStorage.setItem('fr_edits',JSON.stringify(EDITS));
+      return;
+    }
+  }catch(e){}
+  EDITS=JSON.parse(localStorage.getItem('fr_edits')||'{}');
+}
+function saveEdits(){
+  localStorage.setItem('fr_edits',JSON.stringify(EDITS));
+  fetch('/api/edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EDITS)}).catch(()=>{});
+}
+
+let editCurrentId=null;
+function openEdit(id){
+  editCurrentId=id;
+  const c=ALL.find(x=>x.num_CT===id);
+  const e=EDITS[id]||{};
+  const fields=[
+    {k:'nom_client',l:'Nom société'},{k:'telephone',l:'Téléphone'},
+    {k:'email',l:'Email'},{k:'siret',l:'SIRET'},
+    {k:'tva',l:'TVA'},{k:'adresse',l:'Adresse'},
+    {k:'ville',l:'Ville'},{k:'code_postal',l:'Code postal'},
+    {k:'pays',l:'Pays'},{k:'contact',l:'Contact'},
+    {k:'site',l:'Site web'}
+  ];
+  document.getElementById('edit-title').textContent='Modifier — '+(e.nom_client||c.nom_client||id);
+  document.getElementById('edit-fields').innerHTML=fields.map(f=>`
+    <div class="edit-field">
+      <label>${f.l}</label>
+      <input id="ef-${f.k}" value="${escH(e[f.k]??c[f.k]??'')}">
+    </div>
+  `).join('');
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeEdit(){document.getElementById('edit-modal').classList.remove('open');editCurrentId=null}
+function saveEdit(){
+  if(!editCurrentId)return;
+  if(!EDITS[editCurrentId])EDITS[editCurrentId]={};
+  ['nom_client','telephone','email','siret','tva','adresse','ville','code_postal','pays','contact','site'].forEach(k=>{
+    const v=document.getElementById('ef-'+k)?.value||'';
+    EDITS[editCurrentId][k]=v;
+  });
+  // Log modification
+  if(!EDITS[editCurrentId]._history)EDITS[editCurrentId]._history=[];
+  EDITS[editCurrentId]._history.push({date:new Date().toISOString().slice(0,16),by:'Utilisateur'});
+  saveEdits();
+  closeEdit();
+  if(selectedId===editCurrentId)showFiche(selectedId);
+  renderSidebar();
+}
+
+// ══ CHARGEMENT ════════════════════════════════════════════
+async function init(){
+  try{
+    const r=await fetch('data.json');
+    if(!r.ok)throw new Error();
+    const data=await r.json();
+    ALL=data.clients;
+    document.getElementById('meta-n').textContent=ALL.length.toLocaleString('fr');
+    document.getElementById('meta-date').textContent=data.stats.date_generation;
+
+    // Remplir filtres
+    const titres=new Set();
+    const prestaNbClients={};
+    ALL.forEach(c=>{
+      (c.affaires||[]).forEach(a=>a.titre&&titres.add(a.titre));
+      const vus=new Set();
+      (c.emballants||[]).forEach(e=>{
+        if(e.type&&!vus.has(e.type)){vus.add(e.type);prestaNbClients[e.type]=(prestaNbClients[e.type]||0)+1}
+      });
+    });
+    const st=document.getElementById('fp-titre');
+    [...titres].sort().forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;st.appendChild(o)});
+    const sp=document.getElementById('fp-presta');
+    // Seuil >=3 clients : élimine le bruit (texte libre quasi unique) sans perdre les vrais services récurrents
+    const prestas=Object.keys(prestaNbClients).filter(t=>prestaNbClients[t]>=3);
+    [...prestas].sort().forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sp.appendChild(o)});
+
+    // Index Titres -> nb clients distincts (pour le panneau colonne Titres)
+    TITRES_INDEX={};
+    ALL.forEach(c=>{
+      const vus=new Set();
+      (c.affaires||[]).forEach(a=>{
+        if(a.titre&&!vus.has(a.titre)){vus.add(a.titre);TITRES_INDEX[a.titre]=(TITRES_INDEX[a.titre]||0)+1}
+      });
+    });
+
+    loadSuivi();await loadEdits();
+    document.getElementById('loading').style.display='none';
+    renderSidebar();
+    renderTitresPanel();
+    renderStats();
+
+    // Si la vérification auto (lancée au démarrage du serveur) tourne encore, afficher la progression
+    try{
+      const s=await (await fetch('/api/verifier-tous/status')).json();
+      if(s.running) suivreBatchINSEE();
+    }catch(e){}
+  }catch(e){
+    document.getElementById('loading').innerHTML=`<p style="color:#b91c1c;font-family:monospace">❌ Impossible de charger data.json<br><span style="font-size:11px;color:#6b7280">Lance d'abord generer.py</span></p>`;
+  }
+}
+
+// ══ SIDEBAR ══════════════════════════════════════════════
+function getFiltered(){
+  const search=(document.getElementById('global-search')?.value||'').toLowerCase();
+  const{titre,presta,statut,qualite:qf,manquant,dateFrom,dateTo,pays}=filterState;
+  let list=ALL;
+  // Version "identifiant" de la recherche : on retire espaces/tirets/points pour
+  // que "123 456 789", "123-456-789" et "123456789" matchent tous le même SIREN/SIRET/TVA.
+  const searchId=search.replace(/[\s\-.]/g,'');
+  if(search)list=list.filter(c=>{
+    const e=EDITS[c.num_CT]||{};
+    const siret=(e.siret||c.siret||'').toLowerCase();
+    const siren=(e.siren||c.siren||'').toLowerCase();
+    const tva=(e.tva||c.tva||'').toLowerCase();
+    return (e.nom_client||c.nom_client||'').toLowerCase().includes(search)||
+      c.num_CT.toLowerCase().includes(search)||
+      (e.email||c.email||'').toLowerCase().includes(search)||
+      (c.ville||'').toLowerCase().includes(search)||
+      (c.affaires||[]).some(a=>a.titre.toLowerCase().includes(search))||
+      (searchId.length>=3&&(
+        siret.replace(/[\s\-.]/g,'').includes(searchId)||
+        siren.replace(/[\s\-.]/g,'').includes(searchId)||
+        tva.replace(/[\s\-.]/g,'').includes(searchId)
+      ));
+  });
+  if(sfFilter==='actif'||statut==='actif')list=list.filter(c=>!sommeil(c));
+  if(sfFilter==='sommeil'||statut==='sommeil')list=list.filter(c=>sommeil(c));
+  if(sfFilter==='ca'||statut==='avec-ca')list=list.filter(c=>c.ca_total>0);
+  if(sfFilter==='doublon')list=list.filter(c=>c.nb_doublons>1);
+  if(sfFilter==='anomalie')list=list.filter(c=>detectAnomalie(c).length>0);
+  if(sfFilter==='avec-titre')list=list.filter(c=>(c.affaires||[]).length>0);
+  if(sfFilter==='sans-titre')list=list.filter(c=>!(c.affaires||[]).length);
+  if(sfFilter==='cat-client')list=list.filter(c=>c.categorie==='Client');
+  if(sfFilter==='cat-fournisseur')list=list.filter(c=>c.categorie==='Fournisseur');
+  if(sfFilter==='cat-autre')list=list.filter(c=>c.categorie==='Autre'||c.categorie==='Inconnu');
+  // Exclure les clients supprimés et masqués sauf en mode anomalie
+  const supprimes=JSON.parse(localStorage.getItem('fr_supprimes')||'[]');
+  list=list.filter(c=>!supprimes.includes(c.num_CT));
+  const masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+  if(sfFilter!=='anomalie')list=list.filter(c=>!masques.includes(c.num_CT));
+
+  if(titre)list=list.filter(c=>(c.affaires||[]).some(a=>a.titre===titre));
+  if(presta)list=list.filter(c=>(c.emballants||[]).some(e=>e.type===presta));
+  if(qf){list=list.filter(c=>{const q2=qualite(c);if(qf==='complet')return q2.score>=80;if(qf==='partiel')return q2.score>=40&&q2.score<80;return q2.score<40})}
+  if(manquant==='sans-email')list=list.filter(c=>{const e2=EDITS[c.num_CT]||{};return !(e2.email||c.email)});
+  if(manquant==='sans-tel')list=list.filter(c=>{const e2=EDITS[c.num_CT]||{};return !(e2.telephone||c.telephone)});
+  if(manquant==='sans-siret')list=list.filter(c=>{const e2=EDITS[c.num_CT]||{};return !(e2.siret||c.siret)});
+  if(manquant==='sans-tva')list=list.filter(c=>{const e2=EDITS[c.num_CT]||{};return !(e2.tva||c.tva)});
+  if(dateFrom)list=list.filter(c=>c.date_derniere&&c.date_derniere>=dateFrom);
+  if(dateTo)list=list.filter(c=>c.date_premiere&&c.date_premiere<=dateTo);
+  if(pays)list=list.filter(c=>zonePaysFn(c.pays)===pays);
+
+  // Tri : clients AVEC titre toujours avant ceux SANS titre
+  return [...list].sort((a,b)=>{
+    const ta=(a.affaires&&a.affaires.length>0)?1:0;
+    const tb=(b.affaires&&b.affaires.length>0)?1:0;
+    if(ta!==tb) return tb-ta;
+    if(sfFilter==='actif'||statut==='actif'){
+      const qa=qualite(a).score, qb=qualite(b).score;
+      if(qa!==qb) return qb-qa; // Score le plus élevé en premier
+    }
+    return (EDITS[a.num_CT]?.nom_client||a.nom_client||'').localeCompare(EDITS[b.num_CT]?.nom_client||b.nom_client||'','fr');
+  });
+}
+
+function renderSidebar(){
+  const list=getFiltered();
+  document.getElementById('sb-count').textContent=list.length.toLocaleString('fr');
+  document.getElementById('sidebar-list').innerHTML=list.map(c=>{
+    const sv=SUIVI[c.num_CT]||{};
+    const s=sommeil(c);
+    const e=EDITS[c.num_CT]||{};
+    const nom=e.nom_client||c.nom_client||'';
+    const nomAffiche=nom&&nom!==c.num_CT&&nom.trim()!='.'&&nom.trim()!='-'?nom:'[Nom manquant]';
+    const nomInvalide=nomAffiche==='[Nom manquant]';
+    const q2=qualite(c);
+    const qDot=q2.score>=80?'#22c55e':q2.score>=40?'#f59e0b':'#ef4444';
+    const anomCount=detectAnomalie(c).length;
+    const masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+    const estMasque=masques.includes(c.num_CT);
+    const arrowColor=estMasque?'#94a3b8':s?'#ef4444':anomCount>0?'#f59e0b':'#3b82f6';
+
+    return `<div class="client-row${c.num_CT===selectedId?' selected':''}${s?' sommeil':''}${estMasque?' masque':''}"
+      onclick="selectClient('${esc(c.num_CT)}')"
+      style="${estMasque?'opacity:.4;':''}">
+      <span style="font-size:10px;color:${arrowColor};flex-shrink:0;margin-top:2px">▶</span>
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${nomInvalide?'#94a3b8':s?'#94a3b8':'#0f172a'};font-style:${nomInvalide?'italic':'normal'}">${escH(nomAffiche)}</span>
+          <span style="width:5px;height:5px;border-radius:50%;background:${qDot};flex-shrink:0" title="Qualité ${q2.score}%"></span>
+        </div>
+        <div style="font-size:10px;color:#64748b;margin-top:2px;font-family:'JetBrains Mono',monospace">${escH(c.num_CT)}${c.ville?' · '+escH(c.ville):''}</div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:3px">
+          ${c.ca_total?`<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600">${c.ca_total.toLocaleString('fr',{maximumFractionDigits:0})} €</span>`:''}
+          ${s?`<span style="background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:3px;font-size:9px">Sommeil</span>`:''}
+          ${anomCount>0?`<span style="background:#fff7ed;color:#c2410c;padding:1px 5px;border-radius:3px;font-size:9px">⚠ Anomalie</span>`:''}
+          ${estMasque?`<span style="background:#f1f5f9;color:#64748b;padding:1px 5px;border-radius:3px;font-size:9px">⏳ En attente</span>`:''}
+          ${sv.traite?`<span style="background:#dcfce7;color:#166534;padding:1px 5px;border-radius:3px;font-size:9px">✓</span>`:''}
+          ${sv.contacte?`<span style="background:#dbeafe;color:#1e40af;padding:1px 5px;border-radius:3px;font-size:9px">✉</span>`:''}
+          ${sv.relancer?`<span style="background:#fef2f2;color:#b91c1c;padding:1px 5px;border-radius:3px;font-size:9px">⚡</span>`:''}
+        </div>
+      </div>
+      ${c.ca_total?`<div style="font-size:10px;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace;flex-shrink:0;white-space:nowrap">${c.ca_total.toLocaleString('fr',{maximumFractionDigits:0})}€</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function setSF(btn,val){
+  document.querySelectorAll('.sf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');sfFilter=val;renderSidebar();
+  const titre=document.getElementById('sidebar-cat-title');
+  if(val==='cat-fournisseur')titre.textContent='🚚 Fournisseurs';
+  else if(val==='cat-client')titre.textContent='👤 Clients';
+  else if(val==='cat-autre')titre.textContent='🏛️ Autre';
+  else titre.textContent='👥 Clients';
+}
+
+// ══ SÉLECTION CLIENT ══════════════════════════════════════
+function selectClient(id){
+  selectedId=id;renderSidebar();
+  document.getElementById('empty').style.display='none';
+  document.getElementById('tab-fiche').style.display='';
+  document.getElementById('tab-stats').style.display='none';
+  switchTab(currentTab);
+  // Lancer la complétion automatique en arrière-plan
+  autoCompleteClient(id);
+}
+
+// ══ COMPLÉTION AUTOMATIQUE INSEE ══════════════════════════
+const AUTOCACHE_KEY='fr_autocache';
+let autoCache=JSON.parse(localStorage.getItem(AUTOCACHE_KEY)||'{}');
+
+async function autoCompleteClient(id){
+  const c=ALL.find(x=>x.num_CT===id);
+  if(!c)return;
+  const e=EDITS[id]||{};
+  const nom=e.nom_client||c.nom_client||'';
+  const siretActuel=e.siret||c.siret||'';
+  const tvaActuelle=e.tva||c.tva||'';
+  const adrActuelle=e.adresse||c.adresse||'';
+  const telActuel=e.telephone||c.telephone||'';
+
+  // Chercher si au moins un champ important manque (ou si le SIRET a un format invalide)
+  const siretDigits=siretActuel.replace(/\D/g,'');
+  const siretInvalide=!!siretActuel && siretDigits.length!==14;
+  const infosManquantes = !siretActuel || !tvaActuelle || !adrActuelle || !telActuel || siretInvalide;
+  const cachedRecent = autoCache[id] && (Date.now()-autoCache[id].ts)<86400000*7; // 7 jours
+  if(!infosManquantes && cachedRecent) return;
+
+  // Afficher indicateur de recherche dans la fiche
+  const indicator=document.getElementById(`insee-indicator-${id}`);
+  if(indicator){indicator.style.display='flex';indicator.textContent='🔄 Recherche INSEE en cours…';}
+
+  let inseeData=null;
+  try{
+    if(siretActuel){
+      const s=siretActuel.replace(/[\s.]/g,'');
+      if(s.length>=9) inseeData=await fetchINSEEbySIREN(s.slice(0,9));
+    }
+    if(!inseeData && nom && nom.length>=2 && !/^\d+$/.test(nom) && nom!==id){
+      inseeData=await fetchINSEEbyNom(nom, c.ville||'');
+    }
+  }catch(err){
+    if(indicator){indicator.textContent='⚠️ INSEE indisponible';setTimeout(()=>{if(indicator)indicator.style.display='none'},3000);}
+    return;
+  }
+
+  if(indicator) indicator.style.display='none';
+
+  if(!inseeData){
+    autoCache[id]={ts:Date.now(),data:null};
+    localStorage.setItem(AUTOCACHE_KEY,JSON.stringify(autoCache));
+    return;
+  }
+
+  let changed=false;
+  if(!EDITS[id])EDITS[id]={};
+
+  const siretINSEE=inseeData.siret||'';
+  const siren=inseeData.siren||siretINSEE.slice(0,9)||'';
+
+  if(siretINSEE&&!siretActuel){EDITS[id].siret=siretINSEE;changed=true;}
+  else if(siretINSEE&&siretActuel&&siretActuel.replace(/[\s.]/g,'')!==siretINSEE.replace(/[\s.]/g,'')){EDITS[id].siret=siretINSEE;changed=true;}
+
+  const sirenActuel=e.siren||c.siren||'';
+  if(siren&&!sirenActuel){EDITS[id].siren=siren;changed=true;}
+
+  if(siren&&!tvaActuelle){
+    const key=(12+3*(parseInt(siren)%97))%97;
+    EDITS[id].tva=`FR${String(key).padStart(2,'0')}${siren}`;
+    changed=true;
+  }
+
+  if(inseeData.adresse&&!adrActuelle){EDITS[id].adresse=inseeData.adresse;changed=true;}
+  if(inseeData.cp&&!(e.code_postal||c.code_postal)){EDITS[id].code_postal=inseeData.cp;changed=true;}
+  if(inseeData.ville&&!c.ville){EDITS[id].ville=inseeData.ville;changed=true;}
+  if(inseeData.nom&&/^\d+$/.test(nom)){EDITS[id].nom_client=inseeData.nom;changed=true;}
+
+  EDITS[id].statut_insee=inseeData.statut||'';
+  EDITS[id].naf=inseeData.naf||'';
+
+  if(changed||!cachedRecent){
+    if(!EDITS[id]._history)EDITS[id]._history=[];
+    if(changed) EDITS[id]._history.push({date:new Date().toISOString().slice(0,16),by:'Auto INSEE'});
+    autoCache[id]={ts:Date.now(),data:inseeData};
+    localStorage.setItem(AUTOCACHE_KEY,JSON.stringify(autoCache));
+    saveEdits();
+    if(selectedId===id&&currentTab==='fiche') showFiche(id);
+    renderSidebar();
+  }
+}
+
+async function fetchINSEEbySIREN(siren){
+  // Passe désormais par le serveur (plus de dépendance au navigateur / CORS)
+  const r=await fetch(`/api/insee?siren=${encodeURIComponent(siren)}`);
+  if(!r.ok)return null;
+  const d=await r.json();
+  return d.ok?d.data:null;
+}
+
+async function fetchINSEEbyNom(nom, ville){
+  const r=await fetch(`/api/insee?nom=${encodeURIComponent(nom)}&ville=${encodeURIComponent(ville||'')}`);
+  if(!r.ok)return null;
+  const d=await r.json();
+  return d.ok?d.data:null;
+}
+
+function parseINSEE(ent){
+  return{
+    siren:    ent.siren||'',
+    siret:    ent.siege?.siret||'',
+    nom:      ent.nom_complet||ent.nom_raison_sociale||'',
+    adresse:  ent.siege?.adresse||ent.siege?.libelle_voie||'',
+    cp:       ent.siege?.code_postal||'',
+    ville:    ent.siege?.libelle_commune||'',
+    naf:      ent.activite_principale||'',
+    statut:   ent.etat_administratif==='A'?'Actif':'Fermé',
+  };
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  if(tab==='stats'){
+    document.getElementById('empty').style.display='none';
+    document.getElementById('tab-fiche').style.display='none';
+    document.getElementById('tab-stats').style.display='block';
+    renderStats();return;
+  }
+  document.getElementById('tab-stats').style.display='none';
+  if(!selectedId){
+    document.getElementById('empty').style.display='flex';
+    document.getElementById('tab-fiche').style.display='none';
+    return;
+  }
+  document.getElementById('empty').style.display='none';
+  document.getElementById('tab-fiche').style.display=tab==='fiche'?'block':'none';
+  if(tab==='fiche')showFiche(selectedId);
+}
+
+// ══ FICHE CLIENT ══════════════════════════════════════════
+function showFiche(id){
+  const c=ALL.find(x=>x.num_CT===id);
+  if(!c)return;
+  const e=EDITS[id]||{};
+  const sv=SUIVI[id]||{};
+  const s=sommeil(c);
+  const q=qualite(c);
+  const nom=e.nom_client||c.nom_client;
+
+  let h='';
+  // En-tête avec statut INSEE
+  const statutINSEE=e.statut_insee||'';
+  const nafINSEE=e.naf||'';
+  const autoFilled=e._history&&e._history.some(h=>h.by==='Auto INSEE');
+  h+=`<div class="fiche-header">
+    <div>
+      <div class="fiche-nom">${escH(nom)}</div>
+      <div class="fiche-id" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px">
+        <span style="background:#f1f5f9;padding:2px 7px;border-radius:4px;font-size:11px">${escH(id)}</span>
+        ${c.nb_doublons>1?`<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:500">⚠ ${c.nb_doublons} entrées fusionnées</span>`:''}
+        ${statutINSEE?`<span style="padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500;background:${statutINSEE==='Actif'?'#dcfce7':'#fee2e2'};color:${statutINSEE==='Actif'?'#166534':'#991b1b'};border:1px solid ${statutINSEE==='Actif'?'#86efac':'#fca5a5'}">${statutINSEE==='Actif'?'✅ Actif INSEE':'❌ Fermé INSEE'}</span>`:''}
+        ${nafINSEE?`<span style="padding:2px 7px;border-radius:4px;font-size:10px;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0">NAF ${escH(nafINSEE)}</span>`:''}
+        ${autoFilled?`<span style="padding:2px 7px;border-radius:4px;font-size:10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe">✨ Complété auto INSEE</span>`:''}
+        <span id="insee-indicator-${esc(id)}" style="display:none;padding:2px 7px;border-radius:4px;font-size:10px;background:#fef9c3;color:#854d0e;border:1px solid #fde68a">🔄 Recherche INSEE…</span>
+      </div>
+      <div style="margin-top:8px">
+        ${s?`<span class="sommeil-alert">⚠️ En sommeil — dernière facture avant le 01/01/2024</span>`:
+            c.ca_total===0?`<span style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;padding:4px 10px;font-size:11px">ℹ️ Aucun CA enregistré</span>`:''}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="topbar-btn" onclick="openEdit('${esc(id)}')">✏️ Modifier</button>
+        <button class="topbar-btn" id="btn-verif-${esc(id)}" onclick="verifierClientAuto('${esc(id)}')" style="font-size:11px">🔍 Vérifier INSEE</button>
+      </div>
+    </div>
+  </div>`;
+
+  // ── Synthèse rapide (CA par année + évolution, pour contrôle de gestion) ──
+  const parAnnee=c.ca_par_annee||{};
+  const annees=Object.keys(parAnnee).sort();
+  h+=`<div class="section" style="padding:16px 18px">
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+      ${annees.length?annees.map((an,i)=>{
+        let evo='';
+        if(i>0){
+          const prev=parAnnee[annees[i-1]];
+          if(prev>0){
+            const pct=Math.round((parAnnee[an]-prev)/prev*100);
+            const up=pct>0;
+            evo=`<div style="display:flex;flex-direction:column;align-items:center;padding:0 14px;color:${up?'var(--green)':pct<0?'var(--red)':'var(--gray)'}">
+              <div style="font-size:16px">${up?'↗':pct<0?'↘':'→'}</div>
+              <div style="font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace">${pct>0?'+':''}${pct}%</div>
+            </div>`;
+          }
+        }
+        return `${evo}<div style="text-align:center;min-width:110px">
+          <div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em">CA ${an}</div>
+          <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:-0.5px">${parAnnee[an].toLocaleString('fr',{minimumFractionDigits:0})} €</div>
+        </div>`;
+      }).join(''):`<div style="text-align:center;min-width:110px">
+        <div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em">CA Total <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></div>
+        <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace">${c.ca_total.toLocaleString('fr',{minimumFractionDigits:2})} €</div>
+      </div>`}
+      <div style="flex:1"></div>
+      <div style="display:flex;gap:22px;border-left:1px solid var(--border);padding-left:22px">
+        <div style="text-align:center"><div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em">Titres</div>
+          <div style="font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace">${c.nb_affaires}</div></div>
+        <div style="text-align:center"><div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em">Emballants</div>
+          <div style="font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace">${c.nb_emballants}</div></div>
+        <div style="text-align:center"><div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em">Statut</div>
+          <div style="font-size:16px;font-weight:700;color:${s?'var(--orange)':'var(--green)'}">${s?'Sommeil':'Actif'}</div></div>
+      </div>
+    </div>
+    ${annees.length<2?`<div style="font-size:10px;color:var(--gray);margin-top:10px">Historique disponible : ${annees.join(', ')||'aucun'} — l'évolution % apparaîtra dès qu'un 2ème exercice sera disponible</div>`:''}
+  </div>`;
+
+  // ── Bloc anomalies si détectées ──
+  const anomalies=detectAnomalie(c);
+  const masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+  const estMasque=masques.includes(id);
+  if(anomalies.length>0||estMasque){
+    h+=`<div style="background:${estMasque?'#f1f5f9':'#fff1f2'};border:1px solid ${estMasque?'#cbd5e1':'#fca5a5'};border-radius:10px;padding:12px 16px;margin-bottom:4px">
+      <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:${estMasque?'#475569':'#991b1b'};margin-bottom:6px">
+            ${estMasque?'⏳ En attente de suppression':'⚠️ Anomalies détectées'}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            ${anomalies.map(r=>`<span style="font-size:11px;padding:2px 8px;border-radius:4px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5">${escH(r)}</span>`).join('')}
+            ${estMasque?`<span style="font-size:11px;padding:2px 8px;border-radius:4px;background:#e2e8f0;color:#475569">Masqué de la liste principale</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          ${estMasque?`
+            <button onclick="restaurerClient('${esc(id)}')" style="padding:5px 12px;border-radius:6px;border:1px solid #94a3b8;background:white;font-size:12px;cursor:pointer;color:#475569">↩ Restaurer</button>
+            <button onclick="supprimerClient('${esc(id)}')" style="padding:5px 12px;border-radius:6px;border:1px solid #dc2626;background:#dc2626;font-size:12px;cursor:pointer;color:white;font-weight:600">🗑 Supprimer</button>
+          `:`
+            <button onclick="masquerClient('${esc(id)}')" style="padding:5px 12px;border-radius:6px;border:1px solid #fca5a5;background:#fee2e2;font-size:12px;cursor:pointer;color:#991b1b;font-weight:500">⏳ Mettre en attente</button>
+            <button onclick="supprimerClient('${esc(id)}')" style="padding:5px 12px;border-radius:6px;border:1px solid #dc2626;background:#dc2626;font-size:12px;cursor:pointer;color:white;font-weight:600">🗑 Supprimer</button>
+          `}
+        </div>
+      </div>
+    </div>`;
+  }
+  const qColor=q.score>=80?'#166534':q.score>=40?'#92400e':'#991b1b';
+  const qBg=q.score>=80?'linear-gradient(135deg,#f0fdf4,#dcfce7)':q.score>=40?'linear-gradient(135deg,#fffbeb,#fef3c7)':'linear-gradient(135deg,#fff1f2,#fee2e2)';
+  const qBorder=q.score>=80?'#86efac':q.score>=40?'#fde68a':'#fca5a5';
+  h+=`<div style="display:flex;align-items:center;gap:14px;background:${qBg};border:1px solid ${qBorder};border-radius:10px;padding:12px 16px;margin-bottom:14px">
+    <div style="font-size:28px;font-weight:800;font-family:'JetBrains Mono',monospace;color:${qColor};min-width:56px">${q.score}%</div>
+    <div style="border-left:2px solid ${qBorder};padding-left:14px;flex:1">
+      <div style="font-size:13px;font-weight:600;color:${qColor}">${q.score>=80?'✅ Données complètes':q.score>=40?'⚠️ Données partielles':'❌ Données insuffisantes'}</div>
+      <div style="font-size:11px;color:#6b7280;margin-top:2px">Score de qualité des données client</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${q.items.map(i=>`<span style="padding:3px 8px;border-radius:5px;font-size:11px;font-weight:500;background:${i.ok?'#dcfce7':i.warn?'#fef3c7':'#fee2e2'};color:${i.ok?'#166534':i.warn?'#92400e':'#991b1b'};border:1px solid ${i.ok?'#86efac':i.warn?'#fde68a':'#fca5a5'}">${i.ok?'✅':i.warn?'⚠️':'❌'} ${i.k}</span>`).join('')}
+    </div>
+  </div>`;
+
+  // Infos
+  const adr=[e.adresse||c.adresse,c.complement,e.code_postal||c.code_postal,e.ville||c.ville,e.pays||c.pays].filter(Boolean).join(' · ');
+  const emailVal=e.email||c.email||'';
+  const telVal=e.telephone||c.telephone||'';
+  const siretVal=e.siret||c.siret||'';
+  const tvaVal=e.tva||c.tva||'';
+
+  // Badge source : montrer si modifié manuellement ou via INSEE
+  const hist=e._history||[];
+  const lastAuto=hist.filter(h=>h.by==='Auto INSEE').slice(-1)[0];
+  const lastManuel=hist.filter(h=>h.by==='Utilisateur').slice(-1)[0];
+  const srcAuto=lastAuto?`<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:#d1fae5;color:#065f46;margin-left:5px">✨ ISBN le ${lastAuto.date}</span>`:'';
+  const srcManuel=lastManuel?`<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:#dbeafe;color:#1d4ed8;margin-left:5px">✏ Modifié le ${lastManuel.date}</span>`:'';
+  const srcBadge=srcManuel||srcAuto;
+
+  h+=`<div class="info-grid">
+    <div class="info-card half card-blue"><div class="ic-label">🏠 Adresse ${srcBadge}</div><div class="ic-value">${escH(adr||'—')}</div></div>
+    <div class="info-card card-green">
+      <div class="ic-label">📞 Téléphone${!telVal?' <span style="color:var(--red);font-size:9px">❌</span>':''}</div>
+      <div class="ic-value mono">${telVal?`<a href="tel:${escH(telVal)}">${escH(telVal)}</a>`:'—'}</div>
+    </div>
+    <div class="info-card full card-teal">
+      <div class="ic-label">✉️ Email${!emailVal?' <span style="color:var(--red);font-size:9px">❌</span>':''}</div>
+      <div class="ic-value">${emailVal?emailVal.split(/[;,\s]+/).filter(x=>x.includes('@')).map(x=>`<a href="mailto:${escH(x.trim())}">${escH(x.trim())}</a>`).join(' · '):'—'}</div>
+    </div>
+    ${c.contact?`<div class="info-card"><div class="ic-label">👤 Contact</div><div class="ic-value">${escH(c.contact)}</div></div>`:''}
+    ${c.site?`<div class="info-card card-purple"><div class="ic-label">🌐 Site web</div><div class="ic-value"><a href="${escH(c.site.startsWith('http')?c.site:'https://'+c.site)}" target="_blank">${escH(c.site)}</a></div></div>`:''}
+    <div class="info-card card-orange">
+      <div class="ic-label">🏢 SIRET${!siretVal?' <span style="color:var(--red);font-size:9px">❌</span>':''} ${siretVal&&srcBadge?srcBadge:''}</div>
+      <div class="ic-value mono">${escH(siretVal||'—')}</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-label">🔢 SIREN</div>
+      <div class="ic-value mono">${escH(c.siren||'—')}</div>
+    </div>
+    <div class="info-card card-purple">
+      <div class="ic-label">💶 TVA Intracom.${!tvaVal?' <span style="color:var(--orange);font-size:9px">⚠</span>':''}</div>
+      <div class="ic-value mono blue">${escH(tvaVal||'—')}</div>
+    </div>
+    <div class="info-card card-teal">
+      <div class="ic-label">📅 Période CA</div>
+      <div class="ic-value mono">${c.date_premiere?`${c.date_premiere} → ${c.date_derniere}`:'—'}</div>
+    </div>
+    ${c.iban?`<div class="info-card half card-green"><div class="ic-label">🏦 IBAN</div><div class="ic-value mono" style="font-size:11px">${escH(c.iban)}</div></div>`:''}
+    ${c.bic?`<div class="info-card card-green"><div class="ic-label">🏦 BIC</div><div class="ic-value mono">${escH(c.bic)}</div></div>`:''}
+  </div>`;
+
+  // ── Vérification automatique ──
+  const verifs=[];
+  if(emailVal){
+    const firstEmail=emailVal.split(/[;,\s]+/).find(x=>x.includes('@'))||'';
+    if(firstEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firstEmail.trim()))
+      verifs.push({t:'err',m:'Format email invalide: '+firstEmail.trim()});
+  }else verifs.push({t:'warn',m:'Email manquant — client introuvable par email'});
+  if(telVal){
+    const tc=telVal.replace(/[\s.\-()]/g,'');
+    if(tc.length<8||tc.length>15) verifs.push({t:'err',m:'Numéro de téléphone invalide: '+telVal});
+  }else verifs.push({t:'warn',m:'Téléphone manquant'});
+  if(siretVal){
+    const sd=siretVal.replace(/[\s.]/g,'');
+    if(sd.length!==14||!/^\d+$/.test(sd)) verifs.push({t:'err',m:'SIRET invalide (doit avoir 14 chiffres): '+siretVal});
+  }else verifs.push({t:'warn',m:'SIRET manquant'+(c.siren?' — SIREN disponible':' — aucun identifiant')});
+  if(!tvaVal&&c.siren) verifs.push({t:'warn',m:'TVA manquante — peut être calculée depuis le SIREN'});
+  if(tvaVal&&!/^FR\d{11}$/.test(tvaVal.replace(/[\s.]/g,''))) verifs.push({t:'warn',m:'Format TVA inhabituel: '+tvaVal});
+  const adresseVal=e.adresse||c.adresse||'';
+  const villeVal=e.ville||c.ville||'';
+  if(!adresseVal&&!villeVal) verifs.push({t:'warn',m:'Adresse incomplète'});
+  if(emailVal&&(emailVal.includes(';')||emailVal.includes(',')))
+    verifs.push({t:'info',m:'Plusieurs emails: '+(emailVal.split(/[;,\s]+/).filter(x=>x.includes('@')).length)+' adresses détectées'});
+
+  h+=`<div class="section" style="margin-bottom:14px">
+    <div class="section-head">
+      <div class="section-title">🔍 Vérification automatique</div>
+      <span class="section-pill ${verifs.length===0?'':''}">
+        ${verifs.filter(v=>v.t==='err').length>0?'❌':verifs.filter(v=>v.t==='warn').length>0?'⚠️':'✅'}
+        ${verifs.length===0?'Données valides':verifs.length+' alerte'+(verifs.length>1?'s':'')}
+      </span>
+    </div>
+    ${verifs.length===0?
+      `<div style="padding:10px 14px;display:flex;align-items:center;gap:8px;color:var(--green);font-size:12px;font-weight:500">
+        ✅ Toutes les données sont valides et complètes
+      </div>`:
+      `<div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+        ${verifs.map(v=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;
+            background:${v.t==='err'?'#fef2f2':v.t==='warn'?'#fff7ed':'#eff6ff'};
+            border:1px solid ${v.t==='err'?'#fecaca':v.t==='warn'?'#fed7aa':'#bfdbfe'}">
+            <span>${v.t==='err'?'❌':v.t==='warn'?'⚠️':'ℹ️'}</span>
+            <span style="font-size:12px;color:${v.t==='err'?'#b91c1c':v.t==='warn'?'#c2410c':'#1d4ed8'};flex:1">${escH(v.m)}</span>
+            ${v.m.includes('manquant')||v.m.includes('invalide')?
+              `<button onclick="openEdit('${esc(id)}')" style="padding:2px 8px;border-radius:4px;border:1px solid currentColor;background:transparent;font-size:11px;cursor:pointer;color:inherit;flex-shrink:0">✏️ Corriger</button>`:''}
+          </div>`).join('')}
+      </div>`}
+  </div>`;
+
+  // Affaires
+  const aff=c.affaires||[];
+  h+=`<div class="section"><div class="section-head"><div class="section-title">📋 Affaires / Titres CA</div><span class="section-pill">${aff.length}</span></div>`;
+  if(aff.length){
+    h+=`<table class="evo-table"><thead><tr><th>Code</th><th>Titre</th><th>Dernière facture</th><th>N° Parution</th><th>Périodicité</th>${annees.map(an=>`<th>CA ${an}</th>`).join('')}<th>Total <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></th></tr></thead><tbody>`;
+    aff.forEach(a=>h+=`<tr>
+      <td class="mono" style="color:var(--blue)">${escH(a.code)}</td>
+      <td><a href="#" onclick="filterByTitre('${esc(a.titre)}');return false" style="color:var(--text);font-weight:500">${escH(a.titre)} <span style="color:var(--blue);font-size:10px">↗</span></a></td>
+      <td class="mono" style="font-size:11px;color:var(--gray)">${a.date_fin||'—'}</td>
+      <td class="mono" style="color:var(--gray)">${a.derniere_parution?'n°'+escH(a.derniere_parution):'—'}</td>
+      <td>${a.periodicite?`<span class="alert-badge alert-warn">${escH(a.periodicite)}</span>`:'<span style="color:var(--gray);font-size:11px">—</span>'}</td>
+      ${annees.map(an=>`<td class="mono" style="color:var(--gray)">${((a.ca_par_annee||{})[an]||0).toLocaleString('fr',{minimumFractionDigits:2})} €</td>`).join('')}
+      <td class="mono" style="font-weight:600;color:var(--green)">${a.montant.toLocaleString('fr',{minimumFractionDigits:2})} €</td>
+    </tr>`);
+    h+=`</tbody></table>`;
+  }else h+=`<div style="padding:16px;text-align:center;color:var(--gray);font-size:12px">Aucune affaire CA</div>`;
+  h+=`</div>`;
+
+  // Emballants
+  const emb=c.emballants||[];
+  h+=`<div class="section"><div class="section-head"><div class="section-title">📦 Emballants consommés</div><span class="section-pill">${emb.reduce((s,e2)=>s+e2.quantite,0).toLocaleString('fr')} unités</span></div>`;
+  if(emb.length){
+    h+=`<table class="evo-table"><thead><tr><th>Type prestation</th><th>Quantité</th>${annees.map(an=>`<th>Montant ${an}</th>`).join('')}<th>Total <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></th><th>Période</th><th>Alerte</th></tr></thead><tbody>`;
+    emb.forEach(em=>{
+      const al=em.quantite>1000?'alert-warn':em.quantite>5000?'alert-err':'alert-ok';
+      const periode=em.date_debut?(em.date_debut===em.date_fin?em.date_debut:`${em.date_debut} → ${em.date_fin}`):'—';
+      h+=`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${getColor(em.type)};margin-right:6px"></span>${escH(em.type)}</td>
+      <td class="mono" style="font-weight:600;color:var(--blue)">${em.quantite.toLocaleString('fr')}</td>
+      ${annees.map(an=>`<td class="mono" style="color:var(--gray)">${((em.montant_par_annee||{})[an]||0).toLocaleString('fr',{minimumFractionDigits:2})} €</td>`).join('')}
+      <td class="mono" style="font-weight:600;color:var(--green)">${em.montant_ht?em.montant_ht.toLocaleString('fr',{minimumFractionDigits:2})+' €':'—'}</td>
+      <td class="mono" style="font-size:11px;color:var(--gray)">${escH(periode)}</td>
+      <td><span class="alert-badge ${al}">${em.quantite>5000?'⚠️ Élevé':em.quantite>1000?'ℹ️ Moyen':'✅ Normal'}</span></td></tr>`;
+    });
+    h+=`</tbody></table>`;
+  }else h+=`<div style="padding:16px;text-align:center;color:var(--gray);font-size:12px">Aucun emballant</div>`;
+  h+=`</div>`;
+
+  document.getElementById('tab-fiche').innerHTML=h;
+}
+
+// ══ ÉVOLUTION ════════════════════════════════════════════
+function showEvolution(id){
+  const c=ALL.find(x=>x.num_CT===id);
+  if(!c)return;
+  const hist=c.historique||{};
+  const months=Object.keys(hist).sort();
+  const e=EDITS[id]||{};
+  const nom=e.nom_client||c.nom_client;
+
+  // Construire lignes tableau
+  let rows=[];
+  months.forEach(mois=>{
+    const mData=hist[mois]||{};
+    Object.entries(mData).forEach(([type,qte])=>{
+      // Calcul évolution vs mois précédent
+      const prevIdx=months.indexOf(mois)-1;
+      const prevMois=prevIdx>=0?months[prevIdx]:null;
+      const prevQte=prevMois?(hist[prevMois]?.[type]||0):null;
+      let evo=null;
+      if(prevQte!==null&&prevQte>0)evo=Math.round(((qte-prevQte)/prevQte)*100);
+      // Comparaison "figée" : même mois, année précédente (ex: 2026-03 vs 2025-03)
+      const [an,mm]=mois.split('-');
+      const moisN1=`${parseInt(an,10)-1}-${mm}`;
+      const qteN1=hist[moisN1]?.[type];
+      const evoN1=(qteN1!==undefined&&qteN1>0)?Math.round(((qte-qteN1)/qteN1)*100):null;
+      const alerte=qte>5000?'❌ Élevé':qte>1000?'⚠️ Attention':'✅ Normal';
+      const alerteC=qte>5000?'alert-err':qte>1000?'alert-warn':'alert-ok';
+      rows.push({mois,type,qte,evo,alerte,alerteC,qteN1:qteN1===undefined?null:qteN1,evoN1});
+    });
+  });
+
+  // Tendance globale par type sur l'ensemble de la période disponible
+  const types=[...new Set(rows.map(r=>r.type))];
+  const tendances=types.map(t=>{
+    const serie=months.map(m=>hist[m]?.[t]||0);
+    const moisActifs=serie.filter(v=>v>0).length;
+    const total=serie.reduce((s,v)=>s+v,0);
+    const moyenne=total/months.length;
+    // Une ligne qui n'apparaît que sur 1-2 mois n'a pas de "tendance" exploitable :
+    // comparer 1ère/2ème moitié donnerait mécaniquement -100% dès qu'elle ne se répète pas.
+    if(moisActifs<3){
+      return {type:t,total,moyenne,variation:null,tendance:'Ponctuel',icone:'•',classe:'alert-warn',moisActifs};
+    }
+    const mid=Math.ceil(months.length/2);
+    const avgA=serie.slice(0,mid).reduce((s,v)=>s+v,0)/Math.max(mid,1);
+    const reste=serie.slice(mid);
+    const avgB=reste.length?reste.reduce((s,v)=>s+v,0)/reste.length:avgA;
+    let variation=avgA>0?Math.round(((avgB-avgA)/avgA)*100):null;
+    let tendance='Stable',icone='→',classe='alert-warn';
+    if(variation!==null){
+      if(variation>10){tendance='Hausse';icone='↗';classe='alert-err';}
+      else if(variation<-10){tendance='Baisse';icone='↘';classe='alert-ok';}
+    }
+    return {type:t,total,moyenne,variation,tendance,icone,classe,moisActifs};
+  }).sort((a,b)=>b.total-a.total);
+
+  let h=`<div class="section">
+    <div class="section-head">
+      <div class="section-title">📊 Tendance sur ${months.length} mois</div>
+    </div>
+    <div style="padding:8px 16px;font-size:11px;color:var(--gray)">Compare la moyenne de la 1ère moitié des mois disponibles à la 2ème moitié. "Ponctuel" = présent sur moins de 3 mois, pas de tendance fiable.</div>
+    <table class="evo-table"><thead><tr><th>Type</th><th>Total</th><th>Moyenne/mois</th><th>Tendance</th></tr></thead><tbody>
+      ${tendances.length?tendances.map(t=>`<tr>
+        <td style="font-weight:500">${escH(t.type)}</td>
+        <td class="mono">${t.total.toLocaleString('fr')}</td>
+        <td class="mono">${t.moyenne.toLocaleString('fr',{maximumFractionDigits:1})}</td>
+        <td><span class="alert-badge ${t.classe}">${t.icone} ${t.tendance}${t.variation!==null?' ('+(t.variation>0?'+':'')+t.variation+'%)':''}</span></td>
+      </tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--gray);padding:16px">Pas assez de données</td></tr>'}
+    </tbody></table>
+  </div>
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">📈 Détail mois par mois</div>
+      <span class="section-pill">${rows.length} lignes</span>
+    </div>
+    <div class="evo-toolbar">
+      <input class="evo-search" id="evo-search" placeholder="Rechercher…" oninput="filterEvo()" >
+      <select class="evo-select" id="evo-type" onchange="filterEvo()">
+        <option value="">Tous types</option>
+        ${[...new Set(rows.map(r=>r.type))].sort().map(t=>`<option value="${escH(t)}">${escH(t)}</option>`).join('')}
+      </select>
+      <select class="evo-select" id="evo-alerte" onchange="filterEvo()">
+        <option value="">Toutes alertes</option>
+        <option value="ok">✅ Normal</option>
+        <option value="warn">⚠️ Attention</option>
+        <option value="err">❌ Élevé</option>
+      </select>
+      <button class="evo-btn" onclick="exportEvoExcel()">⬇ Export</button>
+    </div>
+    <div id="evo-table-wrap">
+      ${buildEvoTable(rows)}
+    </div>
+  </div>`;
+
+  // Stocker rows pour filtrage
+  window._evoRows=rows;
+  document.getElementById('tab-stats').innerHTML+=h;
+}
+
+function buildEvoTable(rows){
+  if(!rows.length)return`<div style="padding:20px;text-align:center;color:var(--gray);font-size:12px">Aucune donnée d'évolution</div>`;
+  // Pagination
+  const total=rows.length;
+  const start=(evoPage-1)*EVO_PER_PAGE;
+  const pageRows=rows.slice(start,start+EVO_PER_PAGE);
+  const totalPages=Math.ceil(total/EVO_PER_PAGE);
+
+  let h=`<table class="evo-table"><thead><tr>
+    <th onclick="sortEvo('mois')">Mois <span class="sort-icon">${evoSort.col==='mois'?(evoSort.asc?'↑':'↓'):'↕'}</span></th>
+    <th onclick="sortEvo('type')">Type prestation <span class="sort-icon">${evoSort.col==='type'?(evoSort.asc?'↑':'↓'):'↕'}</span></th>
+    <th onclick="sortEvo('qte')">Quantité <span class="sort-icon">${evoSort.col==='qte'?(evoSort.asc?'↑':'↓'):'↕'}</span></th>
+    <th onclick="sortEvo('evo')">Évolution % <span class="sort-icon">${evoSort.col==='evo'?(evoSort.asc?'↑':'↓'):'↕'}</span></th>
+    <th title="Comparaison au même mois de l'année précédente">Vs même mois N-1</th>
+    <th>Alerte</th>
+  </tr></thead><tbody>`;
+
+  pageRows.forEach(r=>{
+    const evoTxt=r.evo===null?'—':(r.evo>0?`+${r.evo}%`:r.evo===0?'0%':`${r.evo}%`);
+    const evoCls=r.evo===null?'evo-stable':r.evo>0?'evo-up':'evo-down';
+    const n1Txt=r.qteN1===null?'<span style="color:var(--gray)">Pas de référence N-1</span>':
+      `${r.qteN1.toLocaleString('fr')} <span style="color:${r.evoN1>0?'var(--green)':r.evoN1<0?'var(--red)':'var(--gray)'}">(${r.evoN1>0?'+':''}${r.evoN1}%)</span>`;
+    h+=`<tr>
+      <td class="mono">${r.mois}</td>
+      <td><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${getColor(r.type)};margin-right:5px"></span>${escH(r.type)}</td>
+      <td class="mono" style="font-weight:600">${r.qte.toLocaleString('fr')}</td>
+      <td class="mono ${evoCls}">${evoTxt}</td>
+      <td class="mono" style="font-size:11px">${n1Txt}</td>
+      <td><span class="alert-badge ${r.alerteC}">${r.alerte}</span></td>
+    </tr>`;
+  });
+  h+=`</tbody></table>`;
+
+  // Pagination
+  h+=`<div class="pagination"><span class="page-info">${start+1}–${Math.min(start+EVO_PER_PAGE,total)} / ${total}</span>`;
+  for(let p=1;p<=totalPages;p++)h+=`<button class="page-btn${p===evoPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+  h+=`</div>`;
+  return h;
+}
+
+function filterEvo(){
+  const q=(document.getElementById('evo-search')?.value||'').toLowerCase();
+  const t=document.getElementById('evo-type')?.value||'';
+  const al=document.getElementById('evo-alerte')?.value||'';
+  let rows=window._evoRows||[];
+  if(q)rows=rows.filter(r=>r.type.toLowerCase().includes(q)||r.mois.includes(q));
+  if(t)rows=rows.filter(r=>r.type===t);
+  if(al==='ok')rows=rows.filter(r=>r.alerteC==='alert-ok');
+  if(al==='warn')rows=rows.filter(r=>r.alerteC==='alert-warn');
+  if(al==='err')rows=rows.filter(r=>r.alerteC==='alert-err');
+  evoPage=1;
+  document.getElementById('evo-table-wrap').innerHTML=buildEvoTable(rows);
+}
+
+function sortEvo(col){
+  if(evoSort.col===col)evoSort.asc=!evoSort.asc;else{evoSort.col=col;evoSort.asc=true}
+  const rows=window._evoRows||[];
+  rows.sort((a,b)=>{
+    let va=a[col]??'',vb=b[col]??'';
+    if(typeof va==='number')return evoSort.asc?va-vb:vb-va;
+    return evoSort.asc?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+  });
+  window._evoRows=rows;
+  document.getElementById('evo-table-wrap').innerHTML=buildEvoTable(rows);
+}
+
+function goPage(p){evoPage=p;document.getElementById('evo-table-wrap').innerHTML=buildEvoTable(window._evoRows||[])}
+
+// ══ STATISTIQUES GLOBALES ════════════════════════════════
+function renderStats(){
+  if(selectedId){renderStatsClient(selectedId);return}
+  renderStatsGlobal();
+}
+
+function renderStatsClient(id){
+  const c=ALL.find(x=>x.num_CT===id);
+  if(!c){renderStatsGlobal();return}
+  const e=EDITS[id]||{};
+  const nom=e.nom_client||c.nom_client;
+  const q=qualite(c);
+  const aff=(c.affaires||[]).slice().sort((a,b)=>b.montant-a.montant);
+  const emb=(c.emballants||[]).slice().sort((a,b)=>(a.secteur||'zzz').localeCompare(b.secteur||'zzz')||b.montant_ht-a.montant_ht);
+  const totalEmbQte=emb.reduce((s,x)=>s+x.quantite,0);
+  const totalEmbMt=emb.reduce((s,x)=>s+x.montant_ht,0);
+
+  let h=`<div class="fiche-nom" style="padding:6px 18px 0">${escH(nom)}</div>
+  <div class="section" style="padding:6px 18px 10px;font-size:12px;color:var(--gray)">📋 Identité, coordonnées, qualité des données et détail par titre : voir l'onglet <b>Fiche client</b>. Ici : analyse et tendances.</div>`;
+
+  h+=`<div class="section"><div class="section-head"><div class="section-title">🔎 Vue synthétique</div></div>
+    <div style="display:flex;gap:16px;padding:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px;height:200px"><div style="font-size:11px;color:var(--gray);text-align:center;margin-bottom:6px">CA par année</div><div style="position:relative;height:170px"><canvas id="chart-ca-${esc(id)}"></canvas></div></div>
+      <div style="flex:1;min-width:220px;height:200px"><div style="font-size:11px;color:var(--gray);text-align:center;margin-bottom:6px">Répartition emballants (top types)</div><div style="position:relative;height:170px"><canvas id="chart-type-${esc(id)}"></canvas></div></div>
+      <div style="flex:1;min-width:220px;height:200px"><div style="font-size:11px;color:var(--gray);text-align:center;margin-bottom:6px">Répartition par secteur</div><div style="position:relative;height:170px"><canvas id="chart-secteur-${esc(id)}"></canvas></div></div>
+    </div>
+  </div>`;
+
+  h+=`<div class="section"><div class="section-head"><div class="section-title">📦 Emballants consommés — détail par secteur</div><span class="section-pill">${totalEmbQte.toLocaleString('fr')} unités · ${totalEmbMt.toLocaleString('fr',{maximumFractionDigits:0})} €</span></div>
+    <table class="evo-table"><thead><tr><th>Secteur</th><th>Type</th><th>Quantité</th><th>Montant <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></th><th>% du total</th><th>Période</th></tr></thead><tbody>
+    ${emb.length?emb.map(t=>`<tr><td>${t.secteur?`<span class="alert-badge alert-warn">${escH(t.secteur)}</span>`:'<span style="color:var(--gray);font-size:11px">—</span>'}</td><td style="font-weight:500">${escH(t.type)}</td>
+      <td class="mono">${t.quantite.toLocaleString('fr')}</td>
+      <td class="mono" style="font-weight:700;color:var(--orange)">${t.montant_ht.toLocaleString('fr',{minimumFractionDigits:2})} €</td>
+      <td class="mono">${totalEmbMt>0?Math.round(t.montant_ht/totalEmbMt*100):0}%</td>
+      <td class="mono" style="color:var(--gray)">${t.date_debut} → ${t.date_fin}</td></tr>`).join(''):
+      '<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:16px">Aucune donnée emballant</td></tr>'}
+    </tbody></table>
+  </div>`;
+
+  h+=`<div class="section"><div class="section-head"><div class="section-title">📅 Période d'activité</div></div>
+    <div style="padding:16px;font-size:13px;color:var(--text2)">
+      Première facture : <b>${c.date_premiere||'—'}</b> &nbsp;·&nbsp; Dernière facture : <b>${c.date_derniere||'—'}</b>
+      ${c.nb_doublons>1?` &nbsp;·&nbsp; ⚠️ ${c.nb_doublons} doublons fusionnés dans l'annuaire`:''}
+    </div>
+  </div>`;
+
+  document.getElementById('tab-stats').innerHTML=h;
+  showEvolution(id);
+  dessinerGraphiquesClient(id, c, emb, totalEmbMt);
+}
+
+// ══ GRAPHIQUES DE SYNTHÈSE (Chart.js) ════════════════════
+window._chartInstances = window._chartInstances || {};
+function detruireGraphique(canvasId){
+  if(window._chartInstances[canvasId]){window._chartInstances[canvasId].destroy();delete window._chartInstances[canvasId];}
+}
+const PALETTE_CHART=['#2563eb','#059669','#ea580c','#7c3aed','#0d9488','#dc2626','#71717a','#1d4ed8'];
+
+function dessinerGraphiquesClient(id, c, emb, totalEmbMt){
+  if(typeof Chart==='undefined')return; // CDN pas chargé (hors-ligne) -> on ignore silencieusement
+
+  // 1. CA par année
+  const idCa='chart-ca-'+id;
+  detruireGraphique(idCa);
+  const elCa=document.getElementById(idCa);
+  const parAnnee=c.ca_par_annee||{};
+  const annees=Object.keys(parAnnee).sort();
+  if(elCa && annees.length){
+    window._chartInstances[idCa]=new Chart(elCa,{type:'bar',data:{
+      labels:annees,
+      datasets:[{data:annees.map(a=>parAnnee[a]),backgroundColor:'#2563eb',borderRadius:4,maxBarThickness:50}]
+    },options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v.toLocaleString('fr')+' €'}}}}});
+  }
+
+  // 2. Répartition emballants par type (top 6 + Autres)
+  const idType='chart-type-'+id;
+  detruireGraphique(idType);
+  const elType=document.getElementById(idType);
+  const triEmb=emb.slice().sort((a,b)=>b.montant_ht-a.montant_ht);
+  const top=triEmb.slice(0,6);
+  const resteVal=triEmb.slice(6).reduce((s,x)=>s+x.montant_ht,0);
+  const labelsType=top.map(t=>t.type.length>28?t.type.slice(0,28)+'…':t.type);
+  const dataType=top.map(t=>t.montant_ht);
+  if(resteVal>0){labelsType.push('Autres');dataType.push(resteVal);}
+  if(elType && dataType.length){
+    window._chartInstances[idType]=new Chart(elType,{type:'doughnut',data:{
+      labels:labelsType,
+      datasets:[{data:dataType,backgroundColor:PALETTE_CHART}]
+    },options:{maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:9},boxWidth:10}}}}});
+  }
+
+  // 3. Répartition par secteur
+  const idSect='chart-secteur-'+id;
+  detruireGraphique(idSect);
+  const elSect=document.getElementById(idSect);
+  const parSecteur={};
+  emb.forEach(t=>{const s=t.secteur||'Non classé';parSecteur[s]=(parSecteur[s]||0)+t.montant_ht;});
+  const labelsSect=Object.keys(parSecteur);
+  if(elSect && labelsSect.length){
+    window._chartInstances[idSect]=new Chart(elSect,{type:'pie',data:{
+      labels:labelsSect,
+      datasets:[{data:labelsSect.map(s=>parSecteur[s]),backgroundColor:PALETTE_CHART}]
+    },options:{maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:9},boxWidth:10}}}}});
+  }
+}
+
+function renderStatsGlobal(){
+  const nb=ALL.length;
+  const nbCa=ALL.filter(c=>c.ca_total>0).length;
+  const nbSommeil=ALL.filter(c=>sommeil(c)).length;
+  const nbSiret=ALL.filter(c=>c.siret).length;
+  const caTotal=ALL.reduce((s,c)=>s+c.ca_total,0);
+  const nbComplet=ALL.filter(c=>qualite(c).score>=80).length;
+  const nbPartiel=ALL.filter(c=>{const q=qualite(c).score;return q>=40&&q<80}).length;
+  const nbIncomplet=ALL.filter(c=>qualite(c).score<40).length;
+
+  // Alerte critique : clients facturés (CA>0) mais totalement injoignables (ni email ni tél)
+  const injoignables=ALL.filter(c=>c.ca_total>0&&!(EDITS[c.num_CT]?.email||c.email)&&!(EDITS[c.num_CT]?.telephone||c.telephone));
+  const caInjoignable=injoignables.reduce((s,c)=>s+c.ca_total,0);
+
+  let h=`<div style="padding:14px 18px 4px">
+    <div style="font-size:20px;font-weight:700;color:var(--text)">Synthèse Annuaire</div>
+    <div style="font-size:12px;color:var(--gray);margin-top:2px">${nb.toLocaleString('fr')} clients suivis · Généré le ${new Date().toLocaleDateString('fr-FR')}</div>
+  </div>`;
+
+  if(injoignables.length>0){
+    h+=`<div class="section" style="background:var(--orange-l);border-color:var(--orange-m)">
+      <div class="section-head" style="cursor:pointer" onclick="const b=document.getElementById('alert-body');b.style.display=b.style.display==='none'?'block':'none';this.querySelector('.alert-toggle').textContent=b.style.display==='none'?'Afficher':'Masquer'">
+        <div class="section-title">⚠️ ${injoignables.length} clients facturés injoignables</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="mono" style="font-weight:700;font-size:14px;color:var(--orange);background:#fff;padding:4px 12px;border-radius:99px">${Math.round(caInjoignable).toLocaleString('fr')} €</span>
+          <span class="alert-toggle section-pill" style="cursor:pointer">Masquer</span>
+        </div>
+      </div>
+      <div id="alert-body" style="display:block">
+        <div style="font-size:11px;color:var(--gray);padding:8px 16px 0">Ces clients ont déjà du chiffre d'affaires enregistré mais aucun email NI téléphone connu — impossible de les recontacter sans passer par un autre canal.</div>
+        <table class="evo-table"><thead><tr><th>Client</th><th>CA</th><th>Titres</th></tr></thead><tbody>
+        ${injoignables.slice(0,8).map(c=>`<tr onclick="selectClient('${esc(c.num_CT)}')" style="cursor:pointer">
+          <td style="font-weight:500">${escH((EDITS[c.num_CT]||{}).nom_client||c.nom_client)}</td>
+          <td class="mono" style="font-weight:700;color:var(--orange)">${c.ca_total.toLocaleString('fr',{minimumFractionDigits:2})} €</td>
+          <td class="mono">${c.nb_affaires}</td>
+        </tr>`).join('')}
+        ${injoignables.length>8?`<tr><td colspan="3" style="text-align:center;color:var(--gray);font-size:11px;padding:8px">+${injoignables.length-8} autres — filtre "Sans titre"/"Anomalies" pour voir le reste</td></tr>`:''}
+        </tbody></table>
+      </div>
+    </div>`;
+  }
+
+  h+=`<div class="stats-grid">
+    <div class="stat-card blue"><div class="sv">${nb.toLocaleString('fr')}</div><div class="sl">Clients total</div></div>
+    <div class="stat-card green"><div class="sv">${nbCa.toLocaleString('fr')}</div><div class="sl">Avec CA</div></div>
+    <div class="stat-card red"><div class="sv">${nbSommeil.toLocaleString('fr')}</div><div class="sl">En sommeil</div></div>
+    <div class="stat-card orange"><div class="sv">${caTotal.toLocaleString('fr',{maximumFractionDigits:0})} €</div><div class="sl">CA total HT</div></div>
+  </div>
+  <div style="font-size:11px;color:var(--gray);padding:0 18px 10px">Ces 4 chiffres donnent l'état global de l'annuaire en un coup d'œil : combien de clients au total, combien ont déjà facturé, combien sont inactifs depuis plus de 24 mois, et le chiffre d'affaires cumulé de tous les clients.</div>`;
+
+  h+=`<div class="section"><div class="section-head"><div class="section-title">📊 Qualité des données</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px">
+      <div style="text-align:center;padding:16px;background:var(--green-l);border-radius:8px;border:1px solid var(--green-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace">${nbComplet}</div>
+        <div style="font-size:12px;color:var(--green);margin-top:4px">✅ Complet (≥80%)</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--orange-l);border-radius:8px;border:1px solid var(--orange-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--orange);font-family:'JetBrains Mono',monospace">${nbPartiel}</div>
+        <div style="font-size:12px;color:var(--orange);margin-top:4px">⚠️ Partiel (40–80%)</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--red-l);border-radius:8px;border:1px solid var(--red-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--red);font-family:'JetBrains Mono',monospace">${nbIncomplet}</div>
+        <div style="font-size:12px;color:var(--red);margin-top:4px">❌ Incomplet (&lt;40%)</div>
+      </div>
+    </div>
+  </div>
+    <div style="font-size:11px;color:var(--gray);padding:0 16px 12px">Ce tableau classe chaque client selon le pourcentage de champs remplis sur sa fiche (nom, SIRET, email, téléphone, TVA, adresse). "Incomplet" signifie qu'il manque plus de 60% de ces informations.</div>
+  </div>`;
+  const categories=['Client','Fournisseur','Autre','Inconnu'];
+  const lignesCateg=categories.map(cat=>{
+    const sousListe=ALL.filter(c=>c.categorie===cat);
+    return {
+      cat,
+      total: sousListe.length,
+      avecTitre: sousListe.filter(c=>(c.affaires||[]).length>0).length,
+      sansTitre: sousListe.filter(c=>!(c.affaires||[]).length).length,
+      france: sousListe.filter(c=>zonePaysFn(c.pays)==='france').length,
+      ue: sousListe.filter(c=>zonePaysFn(c.pays)==='ue').length,
+      horsUe: sousListe.filter(c=>zonePaysFn(c.pays)==='hors-ue'&&c.pays).length,
+    };
+  }).filter(l=>l.total>0);
+
+  h+=`<div class="section"><div class="section-head"><div class="section-title">🏷️ Clients vs Fournisseurs</div></div>
+    <table class="evo-table"><thead><tr><th>Catégorie</th><th>Total</th><th>Avec titre</th><th>Sans titre</th><th>🇫🇷 France</th><th>🇪🇺 UE</th><th>🌍 Hors UE</th></tr></thead><tbody>
+      ${lignesCateg.map(l=>`<tr>
+        <td style="font-weight:600">${l.cat}</td>
+        <td class="mono">${l.total}</td>
+        <td class="mono" style="color:var(--green)">${l.avecTitre}</td>
+        <td class="mono" style="color:var(--red)">${l.sansTitre}</td>
+        <td class="mono">${l.france}</td>
+        <td class="mono">${l.ue}</td>
+        <td class="mono">${l.horsUe}</td>
+      </tr>`).join('')}
+    </tbody></table>
+    <div style="font-size:11px;color:var(--gray);padding:8px 16px 12px">Répartit l'ensemble de l'annuaire entre vrais clients, fournisseurs et organismes non classés (administrations type Trésor Public), avec leur localisation géographique.</div>
+  </div>`;
+  const nbFr=ALL.filter(c=>zonePaysFn(c.pays)==='france').length;
+  const nbUe=ALL.filter(c=>zonePaysFn(c.pays)==='ue').length;
+  const nbHorsUe=ALL.filter(c=>zonePaysFn(c.pays)==='hors-ue'&&c.pays).length;
+  h+=`<div class="section"><div class="section-head"><div class="section-title">🌍 Répartition géographique</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px">
+      <div style="text-align:center;padding:16px;background:#eff6ff;border-radius:8px;border:1px solid var(--blue-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--blue);font-family:'JetBrains Mono',monospace">${nbFr}</div>
+        <div style="font-size:12px;color:var(--blue);margin-top:4px">🇫🇷 France</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--green-l);border-radius:8px;border:1px solid var(--green-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace">${nbUe}</div>
+        <div style="font-size:12px;color:var(--green);margin-top:4px">🇪🇺 Union Européenne</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--orange-l);border-radius:8px;border:1px solid var(--orange-m)">
+        <div style="font-size:28px;font-weight:700;color:var(--orange);font-family:'JetBrains Mono',monospace">${nbHorsUe}</div>
+        <div style="font-size:12px;color:var(--orange);margin-top:4px">🌍 Hors Union Européenne</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--gray);padding:0 16px 12px">Localisation déduite du champ Pays de chaque fiche, après correction automatique des erreurs de saisie (dates, références dossier mises par erreur dans ce champ).</div>
+  </div>`;
+
+  // Top 10 clients par CA
+  const top=ALL.filter(c=>c.ca_total>0).sort((a,b)=>b.ca_total-a.ca_total).slice(0,10);
+  h+=`<div class="section"><div class="section-head"><div class="section-title">🏆 Top 10 clients par CA</div></div>
+    <table class="evo-table"><thead><tr><th>#</th><th>Client</th><th>CA Total <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></th><th>Nb affaires</th><th>Statut</th></tr></thead><tbody>`;
+  top.forEach((c,i)=>{
+    const e=EDITS[c.num_CT]||{};
+    h+=`<tr onclick="selectClient('${esc(c.num_CT)}')" style="cursor:pointer">
+      <td class="mono" style="color:var(--gray)">${i+1}</td>
+      <td style="font-weight:500">${escH(e.nom_client||c.nom_client)}</td>
+      <td class="mono" style="font-weight:700;color:var(--blue)">${c.ca_total.toLocaleString('fr',{minimumFractionDigits:2})} €</td>
+      <td class="mono">${c.nb_affaires}</td>
+      <td><span class="alert-badge ${sommeil(c)?'alert-err':'alert-ok'}">${sommeil(c)?'Sommeil':'Actif'}</span></td>
+    </tr>`;
+  });
+  h+=`</tbody></table>
+    <div style="font-size:11px;color:var(--gray);padding:8px 16px 12px">Les 10 clients qui génèrent le plus de chiffre d'affaires cumulé, tous titres confondus — clique sur une ligne pour ouvrir sa fiche complète.</div>
+  </div>`;
+
+  // Top variations clients (hausse/baisse de CA d'une année sur l'autre)
+  const variations=ALL.map(c=>{
+    const pa=c.ca_par_annee||{};
+    const annees=Object.keys(pa).sort();
+    if(annees.length<2)return null;
+    const an1=annees[annees.length-2], an2=annees[annees.length-1];
+    const v1=pa[an1], v2=pa[an2];
+    if(v1<=0)return null;
+    const deltaK=(v2-v1)/1000;
+    const pct=Math.round((v2-v1)/v1*100);
+    return {c, an1, an2, v1, v2, deltaK, pct};
+  }).filter(Boolean);
+  const hausses=variations.filter(v=>v.deltaK>0).sort((a,b)=>b.deltaK-a.deltaK).slice(0,8);
+  const baisses=variations.filter(v=>v.deltaK<0).sort((a,b)=>a.deltaK-b.deltaK).slice(0,8);
+
+  h+=`<div class="section">
+    <div class="section-head" style="cursor:pointer" onclick="const b=document.getElementById('var-body');b.style.display=b.style.display==='none'?'block':'none';this.querySelector('.var-toggle').textContent=b.style.display==='none'?'Afficher':'Masquer'">
+      <div class="section-title">📊 Top variations clients (CA, dernier exercice vs précédent)</div>
+      <span class="var-toggle section-pill" style="cursor:pointer">Masquer</span>
+    </div>
+    <div id="var-body" style="display:block;padding:14px 16px">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:10px">Compare le CA du dernier exercice disponible à celui de l'exercice précédent, client par client, pour repérer rapidement qui progresse et qui décroche. ${variations.length} clients avec 2 exercices comparables (sur ${ALL.length}). ⚠️ Si les exercices comparés n'ont pas le même nombre de mois de données (ex: 2025 complet vs 2026 partiel), les % ne reflètent pas une vraie tendance — vérifier la période exacte sur la fiche du client avant d'agir.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:300px">
+          <div style="font-size:11.5px;font-weight:700;color:var(--green);margin-bottom:6px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:7px"></span>PLUS FORTES HAUSSES</div>
+          <table class="evo-table"><thead><tr><th>Client</th><th>CA</th><th>Δ k€</th><th>Δ %</th></tr></thead><tbody>
+          ${hausses.length?hausses.map(v=>`<tr onclick="selectClient('${esc(v.c.num_CT)}')" style="cursor:pointer">
+            <td style="font-weight:500">${escH((EDITS[v.c.num_CT]||{}).nom_client||v.c.nom_client)}</td>
+            <td class="mono" style="color:var(--gray)">${Math.round(v.v2/1000)} k€</td>
+            <td class="mono" style="font-weight:700;color:var(--green)">+${v.deltaK.toFixed(1)} k€</td>
+            <td class="mono" style="color:var(--green)">+${v.pct}%</td>
+          </tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--gray);padding:12px">Aucune</td></tr>'}
+          </tbody></table>
+        </div>
+        <div style="flex:1;min-width:300px">
+          <div style="font-size:11.5px;font-weight:700;color:var(--red);margin-bottom:6px"><span style="width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block;margin-right:7px"></span>PLUS FORTES BAISSES</div>
+          <table class="evo-table"><thead><tr><th>Client</th><th>CA</th><th>Δ k€</th><th>Δ %</th></tr></thead><tbody>
+          ${baisses.length?baisses.map(v=>`<tr onclick="selectClient('${esc(v.c.num_CT)}')" style="cursor:pointer">
+            <td style="font-weight:500">${escH((EDITS[v.c.num_CT]||{}).nom_client||v.c.nom_client)}</td>
+            <td class="mono" style="color:var(--gray)">${Math.round(v.v2/1000)} k€</td>
+            <td class="mono" style="font-weight:700;color:var(--red)">${v.deltaK.toFixed(1)} k€</td>
+            <td class="mono" style="color:var(--red)">${v.pct}%</td>
+          </tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--gray);padding:12px">Aucune</td></tr>'}
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('tab-stats').innerHTML=h;
+}
+
+// ══ API INSEE ════════════════════════════════════════════
+async function verifyINSEE(siren,elId){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  el.style.display='block';el.innerHTML='<span style="color:var(--blue)">🔄 Vérification en cours…</span>';
+  try{
+    const data=await fetchINSEEbySIREN(siren);
+    if(data){
+      el.innerHTML=`<strong>✅ ${escH(data.nom)}</strong><br>
+        SIRET siège: <span style="font-family:monospace">${escH(data.siret)}</span> ·
+        NAF: ${escH(data.naf)} ·
+        Adresse: ${escH(data.adresse+' '+data.cp+' '+data.ville)} ·
+        Statut: <span style="color:${data.statut==='Actif'?'var(--green)':'var(--red)'}">${data.statut==='Actif'?'✅ Active':'⚠️ Fermée'}</span>`;
+    }else el.innerHTML='❌ Entreprise non trouvée dans la base INSEE';
+  }catch{el.innerHTML='❌ Erreur de connexion à l\'API INSEE'}
+}
+
+// ══ FILTRES ══════════════════════════════════════════════
+function renderTitresPanel(){
+  const wrap=document.getElementById('titres-panel-list');
+  const q=(document.getElementById('titres-panel-search').value||'').toUpperCase();
+  let entries=Object.entries(TITRES_INDEX);
+  if(q) entries=entries.filter(([t])=>t.toUpperCase().includes(q));
+  entries.sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+  if(!entries.length){
+    wrap.innerHTML=`<div style="padding:16px;text-align:center;color:var(--gray);font-size:11px">Aucun titre</div>`;
+    return;
+  }
+  wrap.innerHTML=entries.map(([t,n])=>
+    `<div class="tp-item ${filterState.titre===t?'active':''}" onclick="filterByTitre('${t.replace(/'/g,"\\'")}')">
+      <span>${escH(t)}</span><span class="tp-count">${n}</span>
+    </div>`).join('');
+}
+
+function majCompteurFiltres(){
+  const n=Object.values(filterState).filter(v=>v).length;
+  const el=document.getElementById('filtres-actifs-count');
+  const btn=document.getElementById('btn-toggle-filtres');
+  if(n>0){
+    el.textContent=n;el.style.display='inline-block';
+    el.style.cssText='display:inline-block;background:var(--blue);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:2px';
+    btn.style.borderColor='var(--blue)';btn.style.color='var(--blue)';
+  }else{
+    el.style.display='none';
+    btn.style.borderColor='var(--border)';btn.style.color='var(--text2)';
+  }
+}
+
+function applyFilters(){
+  filterState.titre=document.getElementById('fp-titre').value;
+  filterState.presta=document.getElementById('fp-presta').value;
+  filterState.statut=document.getElementById('fp-statut').value;
+  filterState.qualite=document.getElementById('fp-qualite').value;
+  filterState.manquant=document.getElementById('fp-manquant').value;
+  filterState.dateFrom=document.getElementById('fp-date-from').value;
+  filterState.dateTo=document.getElementById('fp-date-to').value;
+  filterState.pays=document.getElementById('fp-pays').value;
+  majCompteurFiltres();
+  renderTitresPanel();
+  renderSidebar();
+}
+
+function filterByTitre(titre){
+  filterState.titre = (filterState.titre===titre) ? '' : titre; // re-clic = désélectionner
+  document.getElementById('fp-titre').value=filterState.titre;
+  renderTitresPanel();
+  renderSidebar();
+}
+
+function setDateShortcut(type){
+  const now=new Date();
+  let from='',to=now.toISOString().slice(0,10);
+  if(type==='today'){from=to}
+  else if(type==='week'){const d=new Date(now);d.setDate(d.getDate()-7);from=d.toISOString().slice(0,10)}
+  else if(type==='month'){const d=new Date(now);d.setMonth(d.getMonth()-1);from=d.toISOString().slice(0,10)}
+  else if(type==='year'){const d=new Date(now);d.setFullYear(d.getFullYear()-1);from=d.toISOString().slice(0,10)}
+  document.getElementById('fp-date-from').value=from;
+  document.getElementById('fp-date-to').value=to;
+  filterState.dateFrom=from;filterState.dateTo=to;
+  renderSidebar();
+}
+
+function clearFilters(){
+  ['fp-titre','fp-presta','fp-statut','fp-qualite','fp-manquant'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fp-date-from').value='';document.getElementById('fp-date-to').value='';
+  filterState={titre:'',presta:'',statut:'',qualite:'',manquant:'',dateFrom:'',dateTo:'',pays:''};
+  document.getElementById('fp-pays').value='';
+  renderSidebar();
+}
+
+function onGlobalSearch(){
+  renderSidebar();
+  const q=document.getElementById('global-search').value.trim();
+  if(q.length>=3){
+    const list=getFiltered();
+    if(list.length===1)selectClient(list[0].num_CT);
+  }
+}
+
+// ══ VÉRIFICATION AUTO PAR CLIENT ══════════════════════════
+async function verifierClientAuto(id){
+  const btn=document.getElementById(`btn-verif-${id}`);
+  if(btn){btn.textContent='⏳ Recherche…';btn.disabled=true;}
+  await autoCompleteClient(id);
+  if(btn){btn.textContent='✅ Vérifié';btn.disabled=false;setTimeout(()=>{if(btn)btn.textContent='🔍 Vérifier INSEE'},3000);}
+  showFiche(id);
+}
+let batchRunning=false;
+function suivreBatchINSEE(){
+  const prog=document.getElementById('verif-progress');
+  const btn=document.getElementById('btn-verif-all');
+  batchRunning=true;
+  btn.textContent='⏳ En cours…';btn.disabled=true;
+  prog.style.display='block';
+
+  const poll=setInterval(async()=>{
+    let s;
+    try{ s=await (await fetch('/api/verifier-tous/status')).json(); }
+    catch(e){ return; }
+    prog.textContent=`🔍 ${s.done}/${s.total} — ${s.completes} complétés`;
+    if(!s.running){
+      clearInterval(poll);
+      batchRunning=false;
+      btn.textContent='🔍 Vérifier tous';btn.disabled=false;
+      prog.textContent=`✅ Terminé — ${s.completes} clients complétés, ${s.errors} erreurs`;
+      setTimeout(()=>{prog.style.display='none'},5000);
+      await loadEdits();renderSidebar();
+      if(selectedId)showFiche(selectedId);
+    }
+  },1500);
+}
+
+async function verifierTousINSEE(){
+  if(batchRunning){alert('Vérification déjà en cours…');return}
+  const start=await fetch('/api/verifier-tous',{method:'POST'});
+  if(start.status===409){
+    document.getElementById('verif-progress').textContent='⚠️ Une vérification tourne déjà sur le serveur';
+  }
+  suivreBatchINSEE();
+}
+
+async function nettoyerBase(){
+  if(!confirm('Nettoyer la base :\n- fusionne les corrections (INSEE + manuelles) dans data.json\n- normalise les formats (SIRET, TVA, email, téléphone, pays)\n- regroupe les infos légales (SIRET/TVA/adresse) entre lignes du même nom (ex: toutes les lignes BAYARD)\n\nAction définitive (les corrections en attente seront archivées). Continuer ?'))return;
+  const btn=document.getElementById('btn-nettoyer');
+  btn.disabled=true;btn.textContent='⏳ Nettoyage…';
+  try{
+    const r=await fetch('/api/nettoyer',{method:'POST'});
+    const s=await r.json();
+    if(s.ok){
+      alert(`✅ Nettoyage terminé\n${s.clients_modifies} clients mis à jour (formats/edits)\n${s.champs_corriges} champs corrigés\n${s.groupes_noms_completes||0} groupes de noms complétés (${s.champs_propages_par_nom||0} champs propagés)\n\nLa page va se recharger.`);
+      location.reload();
+    }else{
+      alert('❌ Erreur pendant le nettoyage : '+(s.error||''));
+      btn.disabled=false;btn.textContent='🧹 Nettoyer la base';
+    }
+  }catch(e){
+    alert('❌ Impossible de contacter le serveur pour le nettoyage.');
+    btn.disabled=false;btn.textContent='🧹 Nettoyer la base';
+  }
+}
+function exportExcel(){
+  const list=getFiltered();
+  const date=new Date().toLocaleDateString('fr-FR');
+  const heure=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+  // Construire un fichier HTML stylisé qui s'ouvre dans Excel
+  let xls=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><meta charset="UTF-8">
+<style>
+  body{font-family:Calibri,Arial,sans-serif;font-size:11pt}
+  table{border-collapse:collapse;width:100%}
+  th{background:#1d4ed8;color:white;font-weight:bold;padding:8px 12px;text-align:left;font-size:11pt;border:1px solid #1e40af}
+  td{padding:6px 12px;border:1px solid #e2e8f0;font-size:10pt;vertical-align:middle}
+  tr:nth-child(even) td{background:#f8fafc}
+  tr:hover td{background:#eff6ff}
+  .ca{color:#166534;font-weight:bold}
+  .red{color:#991b1b;background:#fee2e2!important}
+  .orange{color:#92400e;background:#fffbeb!important}
+  .green-cell{color:#166534;background:#f0fdf4!important}
+  .gray{color:#6b7280}
+  .title{font-size:16pt;font-weight:bold;color:#1d4ed8;margin-bottom:4px}
+  .sub{font-size:10pt;color:#6b7280;margin-bottom:16px}
+  .score-high{background:#dcfce7;color:#166534;font-weight:bold;border-radius:3px;padding:2px 6px}
+  .score-mid{background:#fef9c3;color:#854d0e;font-weight:bold}
+  .score-low{background:#fee2e2;color:#991b1b;font-weight:bold}
+</style></head><body>
+<p class="title">📋 Annuaire France Routage</p>
+<p class="sub">Exporté le ${date} à ${heure} — ${list.length} clients</p>
+<table>
+<thead><tr>
+  <th>N° Client</th><th>Nom société</th><th>Ville</th><th>Pays/Zone</th>
+  <th>Téléphone</th><th>Email</th><th>SIRET</th><th>TVA</th>
+  <th>CA Total <abbr title="Hors Taxes (avant TVA)" style="cursor:help;border-bottom:1px dotted currentColor;text-decoration:none">HT</abbr></th><th>Nb Affaires</th><th>Titres</th>
+  <th>Qualité</th><th>Statut</th><th>Traité</th><th>Contacté</th><th>À Relancer</th>
+</tr></thead><tbody>`;
+
+  list.forEach(c=>{
+    const sv=SUIVI[c.num_CT]||{};
+    const e=EDITS[c.num_CT]||{};
+    const q=qualite(c);
+    const nom=e.nom_client||c.nom_client||'';
+    const email=e.email||c.email||'';
+    const tel=e.telephone||c.telephone||'';
+    const siret=e.siret||c.siret||'';
+    const tva=e.tva||c.tva||'';
+    const zone=zonePaysFn(c.pays);
+    const zoneLabel=zone==='france'?'🇫🇷 France':zone==='ue'?'🇪🇺 UE':'🌍 Hors UE';
+    const statut=sommeil(c)?'Sommeil':c.ca_total>0?'Actif':'Sans CA';
+    const statutClass=sommeil(c)?'red':c.ca_total>0?'green-cell':'';
+    const qClass=q.score>=80?'score-high':q.score>=40?'score-mid':'score-low';
+    const titres=(c.affaires||[]).map(a=>a.titre).join(', ');
+    const anomalie=detectAnomalie(c);
+
+    xls+=`<tr${anomalie.length>0?' style="background:#fff7ed"':''}>
+      <td class="gray" style="font-family:monospace">${c.num_CT}</td>
+      <td style="font-weight:${c.ca_total>0?'600':'400'}">${nom||'<em style="color:#94a3b8">Manquant</em>'}</td>
+      <td>${c.ville||'—'}</td>
+      <td>${zoneLabel}</td>
+      <td style="font-family:monospace">${tel||'—'}</td>
+      <td style="color:#1d4ed8">${email||'—'}</td>
+      <td style="font-family:monospace;font-size:9pt">${siret||'—'}</td>
+      <td style="font-family:monospace;font-size:9pt;color:#7c3aed">${tva||'—'}</td>
+      <td class="ca">${c.ca_total?c.ca_total.toLocaleString('fr',{minimumFractionDigits:2})+' €':'—'}</td>
+      <td style="text-align:center">${c.nb_affaires||0}</td>
+      <td style="font-size:9pt;color:#475569">${titres||'—'}</td>
+      <td style="text-align:center"><span class="${qClass}">${q.score}%</span></td>
+      <td class="${statutClass}" style="text-align:center;font-weight:500">${statut}</td>
+      <td style="text-align:center;background:${sv.traite?'#dcfce7':''}">${sv.traite?'✅':''}</td>
+      <td style="text-align:center;background:${sv.contacte?'#dbeafe':''}">${sv.contacte?'✅':''}</td>
+      <td style="text-align:center;background:${sv.relancer?'#fee2e2':''}">${sv.relancer?'⚡':''}</td>
+    </tr>`;
+  });
+
+  xls+=`</tbody></table></body></html>`;
+
+  const blob=new Blob(['\uFEFF'+xls],{type:'application/vnd.ms-excel;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`annuaire_${new Date().toISOString().slice(0,10)}.xls`;
+  a.click();
+}
+
+function exportEvoExcel(){
+  const rows=window._evoRows||[];
+  const data=[['Mois','Type prestation','Quantité','Évolution %','Alerte']];
+  rows.forEach(r=>data.push([r.mois,r.type,r.qte,r.evo===null?'':r.evo+'%',r.alerte]));
+  const csv='\uFEFF'+data.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`evolution_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+// ══ DÉTECTION ANOMALIES ══════════════════════════════════
+function detectAnomalie(c){
+  const raisons=[];
+  const nom=(c.nom_client||'').trim();
+  const e=EDITS[c.num_CT]||{};
+  const nomFinal=e.nom_client||nom;
+  
+  // Nom invalide
+  if(!nomFinal||nomFinal===c.num_CT)
+    raisons.push('Nom manquant ou égal au numéro client');
+  else if(nomFinal.length<=2||/^[.\-_\/ ]+$/.test(nomFinal))
+    raisons.push('Nom invalide: "'+nomFinal+'"');
+  
+  // Aucune info de contact
+  const hasInfo=e.email||c.email||e.telephone||c.telephone||e.adresse||c.adresse||e.siret||c.siret;
+  if(!hasInfo) raisons.push('Aucune information de contact');
+  
+  // Email invalide (vérification interne par regex, pas d'API externe)
+  const email=e.email||c.email||'';
+  if(email){
+    const emails=email.split(',').map(x=>x.trim()).filter(Boolean);
+    const re=/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const invalides=emails.filter(em=>!re.test(em));
+    if(invalides.length) raisons.push('Format email invalide: "'+invalides.join(', ')+'"');
+  }
+
+  // TVA invalide (format + cohérence avec le SIREN, vérification interne)
+  const tva=(e.tva||c.tva||'').replace(/\s/g,'').toUpperCase();
+  const siren=(e.siren||c.siren||'').replace(/\D/g,'');
+  if(tva){
+    if(!/^[A-Z]{2}[0-9A-Z]{2,12}$/.test(tva)){
+      raisons.push('Format TVA invalide: "'+tva+'"');
+    }else if(tva.startsWith('FR')&&siren.length===9){
+      const cle=tva.slice(2).replace(/^0+/,'')===''?'':tva.slice(2,4);
+      const cleAttendue=String((12+3*(parseInt(siren,10)%97))%97).padStart(2,'0');
+      const sirenDansTva=tva.slice(4);
+      if(tva.slice(2,4)!==cleAttendue||sirenDansTva!==siren)
+        raisons.push('TVA incohérente avec le SIREN (attendu FR'+cleAttendue+siren+')');
+    }
+  }
+  
+  return raisons;
+}
+
+function masquerClient(id){
+  const masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+  if(!masques.includes(id)){masques.push(id);localStorage.setItem('fr_masques',JSON.stringify(masques));}
+  renderSidebar();
+  document.getElementById('empty').style.display='flex';
+  document.getElementById('tab-fiche').style.display='none';
+}
+
+function restaurerClient(id){
+  let masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+  masques=masques.filter(x=>x!==id);
+  localStorage.setItem('fr_masques',JSON.stringify(masques));
+  renderSidebar();
+}
+
+function exportAnomalies(){
+  const masques=JSON.parse(localStorage.getItem('fr_masques')||'[]');
+  const anomalies=ALL.filter(c=>detectAnomalie(c).length>0);
+  const rows=[['Num CT','Nom','Ville','Email','Téléphone','SIRET','CA Total','Anomalies','Statut']];
+  anomalies.forEach(c=>{
+    rows.push([
+      c.num_CT,c.nom_client||'',c.ville||'',c.email||'',c.telephone||'',c.siret||'',
+      c.ca_total||0,detectAnomalie(c).join(' | '),
+      masques.includes(c.num_CT)?'En attente suppression':'À traiter'
+    ]);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`anomalies_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+// ══ UTILS ════════════════════════════════════════════════
+const COLORS={'ADRESSAGE':'#3b82f6','AFFRANCHISSEMENT':'#8b5cf6','ROUTAGE':'#059669','MISE SOUS FILM':'#f59e0b','MISE SOUS ENVELOPPES':'#ef4444','BROCHAGE':'#ec4899','PLIAGE':'#06b6d4','PORTAGE':'#f97316','PRESSE':'#6366f1','CONDITIONNEMENT':'#84cc16'};
+function getColor(type){const t=(type||'').toUpperCase();for(const[k,v]of Object.entries(COLORS))if(t.includes(k))return v;return'#9ca3af'}
+function escH(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function esc(s){return String(s||'').replace(/'/g,"\\'")}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
